@@ -44,3 +44,15 @@ logs/
 
 # Workspace specifics
 .kimchi/
+
+# Hyperledger Fabric
+blockchain/fabric-samples/bin/
+blockchain/fabric-samples/builders/
+blockchain/fabric-samples/config/
+blockchain/fabric-samples/test-network/organizations/cryptogen/
+blockchain/fabric-samples/test-network/organizations/fabric-ca/
+blockchain/fabric-samples/test-network/organizations/peerOrganizations/
+blockchain/fabric-samples/test-network/organizations/ordererOrganizations/
+blockchain/fabric-samples/test-network/channel-artifacts/
+blockchain/fabric-samples/test-network/log.txt
+*.tar.gz
