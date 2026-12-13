@@ -28,13 +28,21 @@ env/
 target/
 *.class
 *.jar
+!blockchain/chaincode/pharmaguard-contract/gradle/wrapper/gradle-wrapper.jar
+!backend/.mvn/wrapper/maven-wrapper.jar
 *.war
 *.ear
 
 # Environment variables
 .env
 .env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.*.example
+
+# Database backups and test crash artifacts
+*.dump
+*.dumpstream
 
 # Build artifacts and logs
 build/
@@ -56,3 +64,5 @@ blockchain/fabric-samples/test-network/organizations/ordererOrganizations/
 blockchain/fabric-samples/test-network/channel-artifacts/
 blockchain/fabric-samples/test-network/log.txt
 *.tar.gz
+uploads/
+.gradle/
