@@ -1,0 +1,146 @@
+:root {
+  /* ─── Neutral Glassmorphism Theme ─── */
+
+  /* Base */
+  --bg-primary: #0d0d0f;
+  --text-primary:   rgba(255, 255, 255, 0.90);
+  --text-secondary: rgba(255, 255, 255, 0.65);
+  --text-tertiary:  rgba(255, 255, 255, 0.50);
+
+  /* Accent — clean, restrained blue */
+  --primary:       rgba(59, 130, 246, 0.70);
+  --primary-hover: rgba(59, 130, 246, 0.85);
+
+  /* Semantic */
+  --success:    rgba(52, 211, 153, 0.85);
+  --success-bg: rgba(52, 211, 153, 0.08);
+  --danger:     rgba(248, 113, 113, 0.85);
+  --danger-bg:  rgba(248, 113, 113, 0.08);
+  --warning:    rgba(251, 191, 36, 0.85);
+  --warning-bg: rgba(251, 191, 36, 0.08);
+
+  /* ─── Glass material tokens (neutral, no color) ─── */
+
+  /* Primary panel (cards, main containers) */
+  --glass-bg:       rgba(255, 255, 255, 0.06);
+  /* Inner / recessed surfaces (inputs, secondary cards) */
+  --glass-bg-inner: rgba(255, 255, 255, 0.03);
+  /* Header / floating surfaces */
+  --glass-bg-float: rgba(255, 255, 255, 0.04);
+
+  --glass-border:      rgba(255, 255, 255, 0.13);
+  --glass-border-soft: rgba(255, 255, 255, 0.08);
+
+  /* Soft ambient shadow + top inset highlight (light catching edge) */
+  --glass-shadow:    0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.09);
+  --glass-shadow-sm: 0 4px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.40);
+  --shadow-md: var(--glass-shadow);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+
+  /* Focus ring — neutral bright white ring */
+  --border-focus: rgba(255, 255, 255, 0.50);
+  --border-light: rgba(255, 255, 255, 0.10);
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+               'Liberation Mono', 'Courier New', monospace;
+
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  color: var(--text-primary);
+
+  /*
+   * NEUTRAL ENVIRONMENT — no colored gradients.
+   * Very subtle grayscale atmospheric depth so the frosted-glass
+   * backdrop-filter has real variation to blur, without coloring anything.
+   *
+   * Think: diffuse ceiling light in a dark room.
+   * NOT: purple-blue-teal blobs.
+   */
+  background-color: #050505;
+  background-image:
+    linear-gradient(to bottom, rgba(5, 5, 5, 0.1), rgba(5, 5, 5, 0.4)),
+    url('/bg_env.jpg');
+  background-image:
+    linear-gradient(to bottom, rgba(5, 5, 5, 0.1), rgba(5, 5, 5, 0.4)),
+    image-set(url('/bg_env.webp') type('image/webp'), url('/bg_env.jpg') type('image/jpeg'));
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+::placeholder {
+  color: rgba(255, 255, 255, 0.75);
+  opacity: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  /* Feature Card Headings / General Headings */
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  /* Feature Card Descriptions */
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s, opacity 0.2s;
+}
+a:hover { color: var(--primary-hover); opacity: 0.9; }
+
+/* ─── Glass utility ─── */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ─── Layout ─── */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ─── QR scanner ─── */
+#qr-reader {
+  border: none !important;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  background-color: #000;
+}
+#qr-reader__scan_region  { background-color: #000; }
+#qr-reader__dashboard {
+  background-color: rgba(13,13,15,0.90) !important;
+  padding: 1rem !important;
+}
+
