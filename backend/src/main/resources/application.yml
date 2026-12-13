@@ -6,21 +6,58 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    open-in-view: false
+    show-sql: false
+
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD}
     properties:
-      hibernate:
-        format_sql: true
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+pharmaguard:
+  mail:
+    from-address: ${SMTP_FROM_ADDRESS}
 
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: ${ACTUATOR_HEALTH_SHOW_DETAILS:never}
   endpoints:
     web:
       exposure:
         include: health
 
-# Default credentials for local testing so we don't have to parse logs
-spring.security.user.name: admin
-spring.security.user.password: admin
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
+fabric:
+  network:
+    peer:
+      tls-cert-path: ${FABRIC_PEER_TLS_CERT_PATH}
+      endpoint: ${FABRIC_PEER_ENDPOINT}
+      host-override: ${FABRIC_PEER_HOST_OVERRIDE}
+    channel:
+      name: ${FABRIC_CHANNEL_NAME}
+    chaincode:
+      name: ${FABRIC_CHAINCODE_NAME}
+  identity:
+    cert-path: ${FABRIC_IDENTITY_CERT_PATH}
+    key-path: ${FABRIC_IDENTITY_KEY_PATH}
+    msp-id: ${FABRIC_MSP_ID}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS}
+
+# Consumer Reporting — file storage (spec section 14)
+report:
+  upload-dir: ${REPORT_UPLOAD_DIR:./uploads/reports}
