@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1750 1320" width="1750" height="1320" style="background:#FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1750" height="1320" fill="#FFFFFF"/>
+
+  <!-- Academic Title Header -->
+  <text x="875" y="45" font-size="28" font-weight="800" fill="#1E3A8A" letter-spacing="0.5" text-anchor="middle">PHARMAGUARD — USE-CASE DIAGRAM</text>
+  <text x="875" y="68" font-size="13.5" font-weight="500" fill="#64748B" text-anchor="middle">Actors, authenticated roles, and functional use cases with clean orthogonal routing and verified controller endpoints</text>
+
+  <!-- Outer Diagram Container Border -->
+  <rect x="40" y="85" width="1670" height="1175" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Inner Vector Diagram Content -->
+  <g transform="translate(40, 92)">
+<defs>
+      <filter id="uc-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.08"/>
+      </filter>
+      <!-- Hollow triangle for standard UML actor generalization (pointing towards general actor) -->
+      <marker id="uc-generalization" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto">
+        <polygon points="2 2, 13 7, 2 12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+
+    <!-- ======================================================================= -->
+    <!-- PHARMAGUARD SYSTEM BOUNDARY -->
+    <!-- ======================================================================= -->
+    <rect x="255" y="18" width="1240" height="1175" rx="16" fill="#F8FAFC" stroke="#3B82F6" stroke-width="2.5"/>
+    <g transform="translate(715, 10)">
+      <rect width="320" height="28" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+      <text x="160" y="19" font-size="14" font-weight="800" fill="#1E40AF" text-anchor="middle">PharmaGuard System Boundary</text>
+    </g>
+
+    <!-- SUBSYSTEM 1: SUPPLY CHAIN & PACKAGE LIFECYCLE -->
+    <rect x="275" y="52" width="1200" height="262" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="295" y="74" font-size="11.5" font-weight="800" fill="#475569" letter-spacing="0.5">1. SUPPLY CHAIN &amp; PACKAGE LIFECYCLE SUBSYSTEM</text>
+
+    <!-- UC: Register Medicine Package -->
+    <g id="uc-reg" transform="translate(300, 92)" filter="url(#uc-shadow)">
+      <rect width="365" height="58" rx="29" fill="#F0FDF4" stroke="#059669" stroke-width="1.8"/>
+      <text x="182" y="25" font-size="12.5" font-weight="800" fill="#065F46" text-anchor="middle">Register Medicine Package</text>
+      <text x="182" y="42" font-size="9.5" font-weight="500" fill="#047857" text-anchor="middle">(createPackage &bull; Fabric Chaincode)</text>
+    </g>
+
+    <!-- UC: Generate Package ID and QR Code -->
+    <g id="uc-qr" transform="translate(692, 92)" filter="url(#uc-shadow)">
+      <rect width="365" height="58" rx="29" fill="#F0FDF4" stroke="#059669" stroke-width="1.8"/>
+      <text x="182" y="25" font-size="12.5" font-weight="800" fill="#065F46" text-anchor="middle">Generate Package ID and QR Code</text>
+      <text x="182" y="42" font-size="9.5" font-weight="500" fill="#047857" text-anchor="middle">(Client QRCodeSVG &bull; deep-link URL)</text>
+    </g>
+
+    <!-- UC: View Assigned Complaints (Read-Only) -->
+    <g id="uc-mfg-rep" transform="translate(1085, 92)" filter="url(#uc-shadow)">
+      <rect width="365" height="58" rx="29" fill="#F0FDF4" stroke="#059669" stroke-width="1.8"/>
+      <text x="182" y="25" font-size="12.5" font-weight="800" fill="#065F46" text-anchor="middle">View Assigned Complaints (Read-Only)</text>
+      <text x="182" y="42" font-size="9.5" font-weight="500" fill="#047857" text-anchor="middle">(GET /api/manufacturer/reports &bull; Fleet Inspection)</text>
+    </g>
+
+    <!-- UC: Record Authorized Transfer -->
+    <g id="uc-trf" transform="translate(300, 215)" filter="url(#uc-shadow)">
+      <rect width="365" height="58" rx="29" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+      <text x="182" y="25" font-size="12.5" font-weight="800" fill="#0369A1" text-anchor="middle">Record Authorized Transfer</text>
+      <text x="182" y="42" font-size="9.5" font-weight="500" fill="#0284C7" text-anchor="middle">(POST /api/chaincode/test-transfer/{id} &bull; transferPackage)</text>
+    </g>
+
+    <!-- UC: Update Package State -->
+    <g id="uc-st" transform="translate(692, 215)" filter="url(#uc-shadow)">
+      <rect width="365" height="58" rx="29" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+      <text x="182" y="25" font-size="12.5" font-weight="800" fill="#0369A1" text-anchor="middle">Update Package State</text>
+      <text x="182" y="42" font-size="9.5" font-weight="500" fill="#0284C7" text-anchor="middle">(POST /api/chaincode/test-update/{id} &bull; updatePackageState)</text>
+    </g>
+
+    <!-- UC: View Package Details (Manufacturer Dashboard) -->
+    <g id="uc-mfg-dash" transform="translate(1085, 215)" filter="url(#uc-shadow)">
+      <rect width="365" height="58" rx="29" fill="#F0FDF4" stroke="#059669" stroke-width="1.8"/>
+      <text x="182" y="25" font-size="12.5" font-weight="800" fill="#065F46" text-anchor="middle">View Package Details</text>
+      <text x="182" y="42" font-size="9.5" font-weight="500" fill="#047857" text-anchor="middle">(GET /api/manufacturer/packages/{id})</text>
+    </g>
+
+    <!-- SUBSYSTEM 2: PUBLIC & CONSUMER VERIFICATION -->
+    <rect x="275" y="330" width="1200" height="235" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="295" y="352" font-size="11.5" font-weight="800" fill="#475569" letter-spacing="0.5">2. PUBLIC &amp; CONSUMER VERIFICATION SUBSYSTEM</text>
+
+    <!-- UC: Anonymous QR Verification -->
+    <g id="uc-pub-ver" transform="translate(315, 375)" filter="url(#uc-shadow)">
+      <rect width="535" height="58" rx="29" fill="#FAF5FF" stroke="#8B5CF6" stroke-width="1.8"/>
+      <text x="267" y="25" font-size="12.5" font-weight="800" fill="#6D28D9" text-anchor="middle">Anonymous QR Verification</text>
+      <text x="267" y="42" font-size="9.5" font-weight="500" fill="#7C3AED" text-anchor="middle">(GET /api/public/verify/{packageId} &bull; No Auth &bull; Zero DB Write)</text>
+    </g>
+
+    <!-- UC: Consumer Verification with Dynamic Anomaly Warnings -->
+    <g id="uc-con-ver" transform="translate(895, 375)" filter="url(#uc-shadow)">
+      <rect width="555" height="58" rx="29" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8"/>
+      <text x="277" y="25" font-size="12.5" font-weight="800" fill="#5B21B6" text-anchor="middle">Consumer Verification with Dynamic Anomaly Warnings</text>
+      <text x="277" y="42" font-size="9.5" font-weight="500" fill="#6D28D9" text-anchor="middle">(GET /api/consumer/verify/{id} &bull; Evaluates Anomaly Heuristics)</text>
+    </g>
+
+    <!-- UC: Submit Tamper / Counterfeit Complaint -->
+    <g id="uc-submit-rep" transform="translate(315, 475)" filter="url(#uc-shadow)">
+      <rect width="535" height="58" rx="29" fill="#FAF5FF" stroke="#8B5CF6" stroke-width="1.8"/>
+      <text x="267" y="25" font-size="12.5" font-weight="800" fill="#6D28D9" text-anchor="middle">Submit Tamper / Counterfeit Complaint</text>
+      <text x="267" y="42" font-size="9.5" font-weight="500" fill="#7C3AED" text-anchor="middle">(POST /api/public/reports with multipart photo &bull; Public &amp; Consumer)</text>
+    </g>
+
+    <!-- UC: View Personal Scan History -->
+    <g id="uc-scan-hist" transform="translate(895, 475)" filter="url(#uc-shadow)">
+      <rect width="555" height="58" rx="29" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8"/>
+      <text x="277" y="25" font-size="12.5" font-weight="800" fill="#5B21B6" text-anchor="middle">View Personal Scan History</text>
+      <text x="277" y="42" font-size="9.5" font-weight="500" fill="#6D28D9" text-anchor="middle">(GET /api/consumer/scan-history &bull; Isolated per consumer)</text>
+    </g>
+
+    <!-- SUBSYSTEM 3: GOVERNANCE, ADMINISTRATION & REGULATORY OVERSIGHT -->
+    <rect x="275" y="585" width="1200" height="590" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="295" y="607" font-size="11.5" font-weight="800" fill="#475569" letter-spacing="0.5">3. GOVERNANCE, ADMINISTRATION &amp; REGULATORY OVERSIGHT SUBSYSTEM</text>
+
+    <!-- Row 1: Manage Users & Approve Organizations -->
+    <g id="uc-adm-users" transform="translate(315, 625)" filter="url(#uc-shadow)">
+      <rect width="535" height="54" rx="27" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="267" y="24" font-size="12.5" font-weight="800" fill="#991B1B" text-anchor="middle">Manage Users &amp; Account Status</text>
+      <text x="267" y="41" font-size="9.5" font-weight="500" fill="#B91C1C" text-anchor="middle">(GET /api/admin/users, PATCH /{id}/status)</text>
+    </g>
+
+    <g id="uc-adm-orgs" transform="translate(895, 625)" filter="url(#uc-shadow)">
+      <rect width="555" height="54" rx="27" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="277" y="24" font-size="12.5" font-weight="800" fill="#991B1B" text-anchor="middle">Approve, Reject, or Suspend Organizations</text>
+      <text x="277" y="41" font-size="9.5" font-weight="500" fill="#B91C1C" text-anchor="middle">(POST /api/admin/organizations/{id}/approve|reject|suspend)</text>
+    </g>
+
+    <!-- Row 2: Provision Authority & Review Complaints -->
+    <g id="uc-adm-auth" transform="translate(315, 720)" filter="url(#uc-shadow)">
+      <rect width="535" height="54" rx="27" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="267" y="24" font-size="12.5" font-weight="800" fill="#991B1B" text-anchor="middle">Provision Regulatory Authority Accounts</text>
+      <text x="267" y="41" font-size="9.5" font-weight="500" fill="#B91C1C" text-anchor="middle">(POST /api/admin/authority &bull; Inspector Credentials)</text>
+    </g>
+
+    <g id="uc-adm-reps" transform="translate(895, 720)" filter="url(#uc-shadow)">
+      <rect width="555" height="54" rx="27" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="277" y="24" font-size="12.5" font-weight="800" fill="#991B1B" text-anchor="middle">Review Complaints &amp; Adjudicate Status</text>
+      <text x="277" y="41" font-size="9.5" font-weight="500" fill="#B91C1C" text-anchor="middle">(PATCH /api/admin/reports/{id}/status: RESOLVED, REJECTED)</text>
+    </g>
+
+    <!-- Row 3: Escalate to Authority & Audit Provenance -->
+    <g id="uc-adm-esc" transform="translate(315, 815)" filter="url(#uc-shadow)">
+      <rect width="535" height="54" rx="27" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="267" y="24" font-size="12.5" font-weight="800" fill="#991B1B" text-anchor="middle">Escalate Complaint to Authority</text>
+      <text x="267" y="41" font-size="9.5" font-weight="500" fill="#B91C1C" text-anchor="middle">(Status &rarr; ESCALATED_TO_AUTHORITY &bull; Dispatches to inspectors)</text>
+    </g>
+
+    <g id="uc-adm-audit" transform="translate(895, 815)" filter="url(#uc-shadow)">
+      <rect width="555" height="54" rx="27" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="277" y="24" font-size="12.5" font-weight="800" fill="#991B1B" text-anchor="middle">Audit Provenance &amp; Ledger Consistency</text>
+      <text x="277" y="41" font-size="9.5" font-weight="500" fill="#B91C1C" text-anchor="middle">(AdminAudit cross-checking Fabric ledger &amp; PostgreSQL)</text>
+    </g>
+
+    <!-- Row 4: Regulatory Authority Use Cases -->
+    <g id="uc-ra-review" transform="translate(315, 930)" filter="url(#uc-shadow)">
+      <rect width="535" height="56" rx="28" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+      <text x="267" y="25" font-size="12.5" font-weight="800" fill="#92400E" text-anchor="middle">Review Escalated Investigation Cases</text>
+      <text x="267" y="42" font-size="9.5" font-weight="500" fill="#B45309" text-anchor="middle">(GET /api/authority/reports &bull; Filtered by ESCALATED_TO_AUTHORITY)</text>
+    </g>
+
+    <g id="uc-ra-notes" transform="translate(895, 930)" filter="url(#uc-shadow)">
+      <rect width="555" height="56" rx="28" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+      <text x="277" y="25" font-size="12.5" font-weight="800" fill="#92400E" text-anchor="middle">Add Regulatory Notes</text>
+      <text x="277" y="42" font-size="9.5" font-weight="500" fill="#B45309" text-anchor="middle">(PATCH /api/authority/reports/{id}/notes &bull; Official inspection dossier)</text>
+    </g>
+
+    <!-- ======================================================================= -->
+    <!-- ORTHOGONAL INDEPENDENT ASSOCIATION LINES (Gutter Routing, Zero Crossings) -->
+    <!-- ======================================================================= -->
+
+    <!-- Manufacturer (Actor Anchor: x=200, y=65-160) -->
+    <!-- 1. to Register Medicine Package (Col 1, Row 1 direct horizontal) -->
+    <path d="M 200 105 L 300 105" fill="none" stroke="#059669" stroke-width="1.8"/>
+    <!-- 2. to Generate Package ID & QR (Col 2, Row 1 via inter-row gutter y=172) -->
+    <path d="M 200 125 L 245 125 L 245 172 L 874.5 172 L 874.5 150" fill="none" stroke="#059669" stroke-width="1.8"/>
+    <!-- 3. to View Assigned Complaints (Col 3, Row 1 via inter-row gutter y=160) -->
+    <path d="M 200 140 L 225 140 L 225 160 L 1267.5 160 L 1267.5 150" fill="none" stroke="#059669" stroke-width="1.8"/>
+    <!-- 4. to Monitor Fleet & Detail View (Col 3, Row 2 via inter-row gutter y=195) -->
+    <path d="M 200 155 L 210 155 L 210 195 L 1267.5 195 L 1267.5 215" fill="none" stroke="#059669" stroke-width="1.8"/>
+
+    <!-- Supply Custodian (Actor Anchor: x=200, y=195-290) -->
+    <!-- 1. to Record Authorized Transfer (Col 1, Row 2 direct horizontal) -->
+    <path d="M 200 244 L 300 244" fill="none" stroke="#0284C7" stroke-width="1.8"/>
+    <!-- 2. to Update Package State (Col 2, Row 2 via bottom gutter y=295) -->
+    <path d="M 200 265 L 235 265 L 235 295 L 874.5 295 L 874.5 273" fill="none" stroke="#0284C7" stroke-width="1.8"/>
+
+    <!-- Standard UML Actor Generalization: Consumer inherits Public User -->
+    <line x1="115" y1="510" x2="115" y2="465" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#uc-generalization)"/>
+
+    <!-- Public User (Actor Anchor: x=200, y=370-465) -->
+    <!-- 1. to Anonymous QR Verification (Col 1, Row 1 direct horizontal) -->
+    <path d="M 200 404 L 315 404" fill="none" stroke="#8B5CF6" stroke-width="1.8"/>
+    <!-- 2. to Submit Tamper / Counterfeit Complaint (Col 1, Row 2 via gutter y=492) -->
+    <path d="M 200 435 L 250 435 L 250 492 L 315 492" fill="none" stroke="#8B5CF6" stroke-width="1.8"/>
+
+    <!-- Consumer (Actor Anchor: x=200, y=510-605) -->
+    <!-- 1. to Submit Tamper / Counterfeit Complaint (Col 1, Row 2 via gutter y=514) -->
+    <path d="M 200 525 L 265 525 L 265 514 L 315 514" fill="none" stroke="#7C3AED" stroke-width="1.8"/>
+    <!-- 2. to View Personal Scan History (Col 2, Row 2 via bottom gutter y=545) -->
+    <path d="M 200 550 L 240 550 L 240 545 L 1172.5 545 L 1172.5 533" fill="none" stroke="#7C3AED" stroke-width="1.8"/>
+    <!-- 3. to Consumer Verification with Warnings (Col 2, Row 1 via bottom gutter y=560 and right margin x=1465) -->
+    <path d="M 200 575 L 220 575 L 220 560 L 1465 560 L 1465 404 L 1450 404" fill="none" stroke="#7C3AED" stroke-width="1.8"/>
+
+    <!-- Administrator (Actor Anchor: x=1550, y=675-770) -->
+    <!-- 1. to Approve Organizations (Col 2, Row 1 via right outer routing lane x=1480) -->
+    <path d="M 1550 680 L 1480 680 L 1480 652 L 1450 652" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+    <!-- 2. to Manage Users & Account Status (Col 1, Row 1 via Gutter 1 y=702 to central corridor x=865, entering right edge at y=652) -->
+    <path d="M 1550 702 L 865 702 L 865 652 L 850 652" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+    <!-- 3. to Review Complaints & Adjudicate Status (Col 2, Row 2 direct horizontal) -->
+    <path d="M 1550 747 L 1450 747" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+    <!-- 4. to Provision Regulatory Authority Accounts (Col 1, Row 2 via right outer routing lane x=1495 and Gutter 2 y=795 to central corridor x=865, entering right edge at y=747) -->
+    <path d="M 1550 762 L 1495 762 L 1495 795 L 865 795 L 865 747 L 850 747" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+    <!-- 5. to Audit Provenance & Ledger Consistency (Col 2, Row 3 via bottom exit at x=1565, y=842) -->
+    <path d="M 1565 770 L 1565 842 L 1450 842" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+    <!-- 6. to Escalate Complaint to Authority (Col 1, Row 3 via bottom exit at x=1600, lower routing space y=890 to central corridor x=865, entering right edge at y=842) -->
+    <path d="M 1600 770 L 1600 890 L 865 890 L 865 842 L 850 842" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+
+    <!-- Regulatory Authority (Actor Anchor: x=1550, y=900-995) -->
+    <!-- 1. to Add Regulatory Notes (Col 2, Row 4 direct horizontal) -->
+    <path d="M 1550 958 L 1450 958" fill="none" stroke="#D97706" stroke-width="1.8"/>
+    <!-- 2. to Review Escalated Investigation Cases (Col 1, Row 4 via bottom gutter y=1010) -->
+    <path d="M 1550 975 L 1485 975 L 1485 1010 L 582.5 1010 L 582.5 986" fill="none" stroke="#D97706" stroke-width="1.8"/>
+
+    <!-- ======================================================================= -->
+    <!-- ACTOR CARDS (Left & Right) -->
+    <!-- ======================================================================= -->
+
+    <!-- Actor 1: Manufacturer -->
+    <g transform="translate(30, 65)" filter="url(#uc-shadow)">
+      <rect width="170" height="95" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+      <circle cx="85" cy="28" r="14" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
+      <circle cx="85" cy="24" r="5" fill="#059669"/>
+      <path d="M77 38 C77 32, 93 32, 93 38" fill="none" stroke="#059669" stroke-width="1.6"/>
+      <text x="85" y="56" font-size="12.5" font-weight="800" fill="#065F46" text-anchor="middle">Manufacturer</text>
+      <text x="85" y="70" font-size="10" fill="#64748B" text-anchor="middle">Pharma Producer</text>
+      <rect x="25" y="76" width="120" height="15" rx="7" fill="#ECFDF5" stroke="#A7F3D0"/>
+      <text x="85" y="87" font-size="8.5" font-weight="700" fill="#065F46" text-anchor="middle">ROLE_MANUFACTURER</text>
+    </g>
+
+    <!-- Actor 2: Supply Custodian (Distributor / Wholesaler / Pharmacy) -->
+    <g transform="translate(30, 195)" filter="url(#uc-shadow)">
+      <rect width="170" height="95" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"/>
+      <circle cx="85" cy="28" r="14" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.6"/>
+      <circle cx="85" cy="24" r="5" fill="#0284C7"/>
+      <path d="M77 38 C77 32, 93 32, 93 38" fill="none" stroke="#0284C7" stroke-width="1.6"/>
+      <text x="85" y="54" font-size="12" font-weight="800" fill="#0369A1" text-anchor="middle">Supply Custodian</text>
+      <text x="85" y="68" font-size="8.8" font-weight="600" fill="#475569" text-anchor="middle">Distributor / Wholesaler / Pharmacy</text>
+      <rect x="35" y="76" width="100" height="15" rx="7" fill="#E0F2FE" stroke="#BAE6FD"/>
+      <text x="85" y="87" font-size="8.5" font-weight="700" fill="#0369A1" text-anchor="middle">APPROVED ORG</text>
+    </g>
+
+    <!-- Actor 3: Public User -->
+    <g transform="translate(30, 370)" filter="url(#uc-shadow)">
+      <rect width="170" height="95" rx="12" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.8"/>
+      <circle cx="85" cy="28" r="14" fill="#FAF5FF" stroke="#8B5CF6" stroke-width="1.6"/>
+      <circle cx="85" cy="24" r="5" fill="#8B5CF6"/>
+      <path d="M77 38 C77 32, 93 32, 93 38" fill="none" stroke="#8B5CF6" stroke-width="1.6"/>
+      <text x="85" y="56" font-size="12.5" font-weight="800" fill="#6D28D9" text-anchor="middle">Public User</text>
+      <text x="85" y="70" font-size="10" fill="#64748B" text-anchor="middle">Anonymous Guest</text>
+      <rect x="25" y="76" width="120" height="15" rx="7" fill="#F3E8FF" stroke="#E9D5FF"/>
+      <text x="85" y="87" font-size="8.5" font-weight="700" fill="#7E22CE" text-anchor="middle">ANONYMOUS (PUBLIC)</text>
+    </g>
+
+    <!-- Actor 4: Consumer -->
+    <g transform="translate(30, 510)" filter="url(#uc-shadow)">
+      <rect width="170" height="95" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
+      <circle cx="85" cy="28" r="14" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
+      <circle cx="85" cy="24" r="5" fill="#7C3AED"/>
+      <path d="M77 38 C77 32, 93 32, 93 38" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+      <text x="85" y="56" font-size="12.5" font-weight="800" fill="#5B21B6" text-anchor="middle">Consumer</text>
+      <text x="85" y="70" font-size="10" fill="#64748B" text-anchor="middle">Registered Patient</text>
+      <rect x="35" y="76" width="100" height="15" rx="7" fill="#EDE9FE" stroke="#DDD6FE"/>
+      <text x="85" y="87" font-size="8.5" font-weight="700" fill="#5B21B6" text-anchor="middle">ROLE_CONSUMER</text>
+    </g>
+
+    <!-- Actor 5: Administrator -->
+    <g transform="translate(1550, 675)" filter="url(#uc-shadow)">
+      <rect width="165" height="95" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+      <circle cx="82" cy="28" r="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+      <circle cx="82" cy="24" r="5" fill="#DC2626"/>
+      <path d="M74 38 C74 32, 90 32, 90 38" fill="none" stroke="#DC2626" stroke-width="1.6"/>
+      <text x="82" y="56" font-size="12.5" font-weight="800" fill="#991B1B" text-anchor="middle">Administrator</text>
+      <text x="82" y="70" font-size="10" fill="#64748B" text-anchor="middle">Platform Governance</text>
+      <rect x="37" y="76" width="90" height="15" rx="7" fill="#FEE2E2" stroke="#FECACA"/>
+      <text x="82" y="87" font-size="8.5" font-weight="700" fill="#991B1B" text-anchor="middle">ROLE_ADMIN</text>
+    </g>
+
+    <!-- Actor 6: Regulatory Authority -->
+    <g transform="translate(1550, 900)" filter="url(#uc-shadow)">
+      <rect width="165" height="95" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+      <circle cx="82" cy="28" r="14" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+      <circle cx="82" cy="24" r="5" fill="#D97706"/>
+      <path d="M74 38 C74 32, 90 32, 90 38" fill="none" stroke="#D97706" stroke-width="1.6"/>
+      <text x="82" y="54" font-size="12" font-weight="800" fill="#92400E" text-anchor="middle">Regulatory Authority</text>
+      <text x="82" y="68" font-size="9.5" fill="#64748B" text-anchor="middle">Drug Control Inspector</text>
+      <rect x="32" y="76" width="100" height="15" rx="7" fill="#FEF3C7" stroke="#FDE68A"/>
+      <text x="82" y="87" font-size="8.5" font-weight="700" fill="#92400E" text-anchor="middle">ROLE_AUTHORITY</text>
+    </g>
+  </g>
+
+  <!-- Standardized Architecture Footer -->
+  <line x1="40" y1="1290" x2="1710" y2="1290" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="875" y="1307" font-size="11" fill="#64748B" text-anchor="middle">PharmaGuard Architecture Specification &bull; Spring Boot 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode &bull; Role-Based Access Control</text>
+</svg>

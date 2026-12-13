@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1750 2075" width="1750" height="2075" style="background:#FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1750" height="2075" fill="#FFFFFF"/>
+
+  <!-- Academic Title Header -->
+  <text x="875" y="45" font-size="28" font-weight="800" fill="#1E3A8A" letter-spacing="0.5" text-anchor="middle">PHARMAGUARD — SEQUENCE: QR PACKAGE VERIFICATION & COMPLAINT REPORTING</text>
+  <text x="875" y="68" font-size="13.5" font-weight="500" fill="#64748B" text-anchor="middle">End-to-end verification (Public & Authenticated) and complaint submission sequence across system tiers with prominent UML activation bars</text>
+
+  <!-- Outer Diagram Container Border -->
+  <rect x="40" y="85" width="1670" height="1930" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Inner Vector Diagram Content -->
+  <g transform="translate(40, 92)">
+<defs>
+      <marker id="seq-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <polygon points="0 0, 9 3.5, 0 7" fill="#2563EB" />
+      </marker>
+      <marker id="reply-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <polygon points="0 0, 9 3.5, 0 7" fill="#64748B" />
+      </marker>
+      <marker id="purple-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <polygon points="0 0, 9 3.5, 0 7" fill="#8B5CF6" />
+      </marker>
+      <marker id="purple-reply-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <polygon points="0 0, 9 3.5, 0 7" fill="#8B5CF6" />
+      </marker>
+      <marker id="amber-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <polygon points="0 0, 9 3.5, 0 7" fill="#D97706" />
+      </marker>
+      <marker id="amber-reply-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <polygon points="0 0, 9 3.5, 0 7" fill="#D97706" />
+      </marker>
+      <marker id="green-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <polygon points="0 0, 9 3.5, 0 7" fill="#059669" />
+      </marker>
+      <filter id="seq-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.08"/>
+      </filter>
+      <!-- Distinct Drop Shadow for UML Activation Bars -->
+      <filter id="act-bar-shadow" x="-30%" y="-10%" width="160%" height="120%">
+        <feDropShadow dx="1.5" dy="1.5" stdDeviation="1.5" flood-color="#0F172A" flood-opacity="0.18"/>
+      </filter>
+    </defs>
+
+    <!-- ======================================================================= -->
+    <!-- 1. BACKGROUND FRAMES (STANDARD UML 2.X COMBINED FRAGMENTS)              -->
+    <!-- Rendered first in painter's order so they never cover activation bars   -->
+    <!-- ======================================================================= -->
+
+    <!-- UML 2.X ALT COMBINED FRAGMENT: MUTUALLY EXCLUSIVE VERIFICATION PATHS -->
+    <g transform="translate(25, 135)">
+      <!-- Outer Frame covering all 5 participant lifelines -->
+      <rect width="1570" height="980" rx="8" fill="#FAFAFA" stroke="#2563EB" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Standard UML 2.x Operator Compartment (Pentagon / Folded-Corner Tag) -->
+      <path d="M 0 0 L 80 0 L 95 15 L 80 30 L 0 30 Z" fill="#1E40AF" stroke="#1E3A8A" stroke-width="1.5"/>
+      <text x="40" y="20" font-size="14" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">alt</text>
+      <!-- Descriptive Fragment Context Badge -->
+      <rect x="95" y="0" width="460" height="30" rx="4" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.2"/>
+      <text x="325" y="20" font-size="12" font-weight="800" fill="#1E40AF" text-anchor="middle">Alternative: Exactly one path executes per scan event</text>
+    </g>
+
+    <!-- Operand 1 Guard: [Public / Anonymous] -->
+    <g transform="translate(45, 175)">
+      <rect width="185" height="26" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.8"/>
+      <text x="92" y="18" font-size="12.5" font-weight="800" fill="#5B21B6" text-anchor="middle">[Public / Anonymous]</text>
+      <text x="200" y="18" font-size="11.5" font-weight="600" fill="#6D28D9">— Unauthenticated scan &bull; permitAll() &bull; Read-only on-chain verdict</text>
+    </g>
+
+    <!-- Horizontal Divider Separating Alternative Operands in ALT Fragment -->
+    <line x1="25" y1="465" x2="1595" y2="465" stroke="#2563EB" stroke-width="2" stroke-dasharray="10 6"/>
+
+    <!-- Operand 2 Guard: [Authenticated Consumer] -->
+    <g transform="translate(45, 478)">
+      <rect width="210" height="26" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+      <text x="105" y="18" font-size="12.5" font-weight="800" fill="#1E40AF" text-anchor="middle">[Authenticated Consumer]</text>
+      <text x="225" y="18" font-size="11.5" font-weight="600" fill="#1E40AF">— Registered consumer with Bearer JWT &bull; Enriched verdict + Anomaly detection</text>
+    </g>
+
+    <!-- UML 2.X OPT COMBINED FRAGMENT: COMPLAINT SUBMISSION FLOW (C1 TO C10) -->
+    <g transform="translate(25, 1145)">
+      <rect width="1570" height="715" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Standard UML 2.x Operator Compartment for opt -->
+      <path d="M 0 0 L 80 0 L 95 15 L 80 30 L 0 30 Z" fill="#B45309" stroke="#92400E" stroke-width="1.5"/>
+      <text x="40" y="20" font-size="14" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">opt</text>
+      <!-- Descriptive Opt Context Badge -->
+      <rect x="95" y="0" width="490" height="30" rx="4" fill="#FEF3C7" stroke="#FDE68A" stroke-width="1.2"/>
+      <text x="340" y="20" font-size="12" font-weight="800" fill="#92400E" text-anchor="middle">Optional: Consumer submits tamper or counterfeit complaint (Anytime)</text>
+    </g>
+
+    <!-- Guard inside OPT Fragment -->
+    <g transform="translate(45, 1185)">
+      <rect width="265" height="26" rx="5" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+      <text x="132" y="18" font-size="12.5" font-weight="800" fill="#92400E" text-anchor="middle">[Consumer Suspects Tamper / Fraud]</text>
+      <text x="280" y="18" font-size="11.5" font-weight="600" fill="#B45309">— Dispute initiated with photo evidence &bull; Captures on-chain snapshot</text>
+    </g>
+
+    <!-- ======================================================================= -->
+    <!-- 2. PARTICIPANT LIFELINES (Dashed vertical lines behind activation bars) -->
+    <!-- ======================================================================= -->
+    <line x1="135" y1="64" x2="135" y2="1880" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 6"/>
+    <line x1="445" y1="64" x2="445" y2="1880" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 6"/>
+    <line x1="805" y1="64" x2="805" y2="1880" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 6"/>
+    <line x1="1165" y1="64" x2="1165" y2="1880" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 6"/>
+    <line x1="1480" y1="64" x2="1480" y2="1880" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 6"/>
+
+    <!-- ======================================================================= -->
+    <!-- 3. UML 2.X RECTANGULAR ACTIVATION BARS (Execution Specifications)       -->
+    <!-- Strictly aligned to execution lifecycles; unexplained stubs removed      -->
+    <!-- ======================================================================= -->
+
+    <!-- --- PARTICIPANT 1: Consumer / Public (x=128..142, width=14) --- -->
+    <!-- Complaint: active from submission initiation through to confirmation display -->
+    <rect x="128" y="1225" width="14" height="595" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+
+    <!-- --- PARTICIPANT 2: React UI (x=437..453, width=16) --- -->
+    <!-- Path A: receives scan at 96, processes, dispatches GET 2a at 225 -->
+    <rect x="437" y="96" width="16" height="131" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path A: receives 5a at 375, renders public badge 6a at 422 -->
+    <rect x="437" y="370" width="16" height="55" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path B: dispatches authenticated GET 2b at 525 -->
+    <rect x="437" y="510" width="16" height="18" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path B: receives enriched 12b at 1030, renders badges & warnings 13b at 1080 -->
+    <rect x="437" y="1025" width="16" height="58" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Complaint: receives submit at 1235, packages form, dispatches POST C2 at 1295 -->
+    <rect x="437" y="1230" width="16" height="70" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Complaint: receives 201 Created at 1750, renders confirmation C10 at 1810 -->
+    <rect x="437" y="1745" width="16" height="70" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+
+    <!-- --- PARTICIPANT 3: Spring Boot API (x=797..813, width=16) --- -->
+    <!-- Path A: handles public request 2a (225), calls Fabric 3a, returns 5a (375) -->
+    <rect x="797" y="220" width="16" height="160" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path B Main Bar: orchestrates Fabric verify & query, Postgres history, anomaly eval, Postgres save (520 to 1035) -->
+    <rect x="797" y="520" width="16" height="515" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path B Nested Self-Call: evaluateAnomaly executed before scan-history save (870 to 915) -->
+    <rect x="807" y="870" width="12" height="45" rx="2" fill="#E0E7FF" stroke="#4338CA" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Complaint: validates package, snapshots Fabric, persists report in Postgres (1290 to 1755) -->
+    <rect x="797" y="1290" width="16" height="465" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+
+    <!-- --- PARTICIPANT 4: Hyperledger Fabric (x=1157..1173, width=16) --- -->
+    <!-- Path A: verifyPackage execution (275 to 325) -->
+    <rect x="1157" y="270" width="16" height="58" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path B: verifyPackage execution (575 to 625) -->
+    <rect x="1157" y="570" width="16" height="58" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path B: queryPackage metadata retrieval (675 to 725) -->
+    <rect x="1157" y="670" width="16" height="58" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Complaint: queryPackage validation (1360 to 1420) -->
+    <rect x="1157" y="1355" width="16" height="68" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Complaint: verifyPackage snapshot capture (1490 to 1550) -->
+    <rect x="1157" y="1485" width="16" height="68" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+
+    <!-- --- PARTICIPANT 5: PostgreSQL (x=1472..1488, width=16) --- -->
+    <!-- Path B: findByPackageIdOrderByScannedAtDesc execution (775 to 825) -->
+    <rect x="1472" y="770" width="16" height="58" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Path B: scanHistoryRepository.save execution (930 to 980) -->
+    <rect x="1472" y="925" width="16" height="58" rx="3" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+    <!-- Complaint: consumerReportRepository.save execution (1620 to 1680) -->
+    <rect x="1472" y="1615" width="16" height="68" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" filter="url(#act-bar-shadow)"/>
+
+    <!-- ======================================================================= -->
+    <!-- 4. MESSAGES AND LABELS (Clear, highly legible 2-line layout)            -->
+    <!-- ======================================================================= -->
+
+    <!-- Step 1: Scan QR (Consumer x=135 -> React UI x=437) -->
+    <line x1="135" y1="96" x2="437" y2="96" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="286" y="85" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">1. scanQR(packageId)</text>
+    <text x="286" y="112" font-size="11" font-weight="500" fill="#3B82F6" text-anchor="middle">[Physical barcode/DataMatrix scanned on device]</text>
+
+    <!-- Message 2a: React UI x=453 -> Spring Boot x=797 -->
+    <line x1="453" y1="225" x2="797" y2="225" stroke="#8B5CF6" stroke-width="2" marker-end="url(#purple-arrow)"/>
+    <text x="625" y="214" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">2a. GET /api/public/verify/{packageId}</text>
+    <text x="625" y="242" font-size="11" font-weight="500" fill="#7C3AED" text-anchor="middle">[Public endpoint &bull; permitAll() &bull; No Auth required]</text>
+
+    <!-- Message 3a: Spring Boot x=813 -> Fabric x=1157 -->
+    <line x1="813" y1="275" x2="1157" y2="275" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="985" y="264" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">3a. verifyPackage(packageId, verifyingParty="")</text>
+    <text x="985" y="292" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[Peer txTimestamp evaluation for deterministic expiry]</text>
+
+    <!-- Message 4a (reply): Fabric x=1157 -> Spring Boot x=813 -->
+    <line x1="1157" y1="325" x2="813" y2="325" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="985" y="315" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">4a. Return: Verification Result JSON</text>
+    <text x="985" y="342" font-size="11" fill="#64748B" text-anchor="middle">[{recordedOwner, provenanceStatus: NOT_CHECKED, expiryStatus}]</text>
+
+    <!-- Message 5a (reply): Spring Boot x=797 -> React UI x=453 -->
+    <line x1="797" y1="375" x2="453" y2="375" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#purple-reply-arrow)"/>
+    <text x="625" y="364" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">5a. 200 OK: Raw Verification Verdict JSON</text>
+    <text x="625" y="392" font-size="11" font-weight="500" fill="#7C3AED" text-anchor="middle">[Raw On-Chain Result &bull; No DB Write &bull; No Anomaly Check]</text>
+
+    <!-- Message 6a: React UI x=437 -> Consumer x=135 -->
+    <line x1="437" y1="422" x2="135" y2="422" stroke="#8B5CF6" stroke-width="2" marker-end="url(#purple-arrow)"/>
+    <text x="286" y="411" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">6a. Render Public Trust Badge</text>
+    <text x="286" y="438" font-size="11" font-weight="500" fill="#7C3AED" text-anchor="middle">[Authentic / Expired / Recalled badge displayed]</text>
+
+    <!-- Message 2b: React UI x=453 -> Spring Boot x=797 -->
+    <line x1="453" y1="525" x2="797" y2="525" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="625" y="514" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">2b. GET /api/consumer/verify/{packageId}</text>
+    <text x="625" y="542" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[Bearer JWT Auth &bull; SecurityContext populated]</text>
+
+    <!-- Message 3b: Spring Boot x=813 -> Fabric x=1157 -->
+    <line x1="813" y1="575" x2="1157" y2="575" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="985" y="564" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">3b. verifyPackage(packageId, verifyingParty="")</text>
+    <text x="985" y="592" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[verifyingParty empty &rarr; provenanceStatus: NOT_CHECKED]</text>
+
+    <!-- Message 4b (reply): Fabric x=1157 -> Spring Boot x=813 -->
+    <line x1="1157" y1="625" x2="813" y2="625" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="985" y="614" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">4b. Return: Verification Result JSON</text>
+    <text x="985" y="642" font-size="11" fill="#64748B" text-anchor="middle">[{recordedOwner, provenanceStatus: NOT_CHECKED, expiryStatus}]</text>
+
+    <!-- Message 5b: Spring Boot x=813 -> Fabric x=1157 -->
+    <line x1="813" y1="675" x2="1157" y2="675" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="985" y="664" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">5b. queryPackage(packageId)</text>
+    <text x="985" y="692" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[Retrieve metadata: batchId, currentState, expiryDate]</text>
+
+    <!-- Message 6b (reply): Fabric x=1157 -> Spring Boot x=813 -->
+    <line x1="1157" y1="725" x2="813" y2="725" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="985" y="714" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">6b. Return: Package Ledger State JSON</text>
+    <text x="985" y="742" font-size="11" fill="#64748B" text-anchor="middle">[{batchId, currentState, expiryDate, currentOwner}]</text>
+
+    <!-- Message 7b: Spring Boot x=813 -> Postgres x=1472 -->
+    <line x1="813" y1="775" x2="1472" y2="775" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="1322" y="764" font-size="11.5" font-weight="700" fill="#1E40AF" text-anchor="middle">7b. findByPackageIdOrderByScannedAtDesc(...)</text>
+    <text x="1322" y="792" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[Query historical scan records for packageId]</text>
+
+    <!-- Message 8b (reply): Postgres x=1472 -> Spring Boot x=813 -->
+    <line x1="1472" y1="825" x2="813" y2="825" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="1322" y="814" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">8b. Return: List&lt;ConsumerScanHistory&gt;</text>
+    <text x="1322" y="842" font-size="11" fill="#64748B" text-anchor="middle">[Returns prior scans: user IDs, timestamps, IP hashes]</text>
+
+    <!-- Message 9b: Self-call evaluateAnomaly BEFORE persistence -->
+    <path d="M 813 875 C 875 875, 875 905, 819 905" fill="none" stroke="#4338CA" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="885" y="883" font-size="11.5" font-weight="800" fill="#4338CA">9b. scanAnomalyService.evaluate(...) [Evaluated BEFORE save]</text>
+    <text x="885" y="902" font-size="11" font-weight="600" fill="#4338CA">Detects: SOLD_RESCAN | REPEAT_SCAN | RECALL_OR_EXPIRY</text>
+
+    <!-- Message 10b: Spring Boot x=813 -> Postgres x=1472 -->
+    <line x1="813" y1="930" x2="1472" y2="930" stroke="#059669" stroke-width="2" marker-end="url(#green-arrow)"/>
+    <text x="1322" y="919" font-size="11.5" font-weight="700" fill="#059669" text-anchor="middle">10b. scanHistoryRepository.save(...)</text>
+    <text x="1322" y="947" font-size="11" font-weight="500" fill="#047857" text-anchor="middle">[Persist scan event with anomalyFlag &amp; anomalyReason]</text>
+
+    <!-- Message 11b (reply): Postgres x=1472 -> Spring Boot x=813 -->
+    <line x1="1472" y1="980" x2="813" y2="980" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="1322" y="969" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">11b. Return: ConsumerScanHistory Saved</text>
+    <text x="1322" y="997" font-size="11" fill="#64748B" text-anchor="middle">[Scan event persisted and transaction committed]</text>
+
+    <!-- Message 12b (reply): Spring Boot x=797 -> React UI x=453 -->
+    <line x1="797" y1="1030" x2="453" y2="1030" stroke="#2563EB" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#seq-arrow)"/>
+    <text x="625" y="1019" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">12b. 200 OK: Enriched Verification JSON</text>
+    <text x="625" y="1047" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[{isAuthentic, expiryStatus, recallStatus, anomalyFlag, anomalyReason}]</text>
+
+    <!-- Message 13b: React UI x=437 -> Consumer x=135 -->
+    <line x1="437" y1="1080" x2="135" y2="1080" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="286" y="1069" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">13b. Render Verification &amp; Warnings</text>
+    <text x="286" y="1097" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[Trust Badges + Anomaly Warning Banners displayed]</text>
+
+    <!-- ======================================================================= -->
+    <!-- OPTIONAL BLOCK: COMPLAINT SUBMISSION FLOW (C1 TO C10)                   -->
+    <!-- ======================================================================= -->
+
+    <!-- Message C1: Consumer x=142 -> React UI x=437 -->
+    <line x1="142" y1="1235" x2="437" y2="1235" stroke="#D97706" stroke-width="2" marker-end="url(#amber-arrow)"/>
+    <text x="290" y="1224" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">C1. submitComplaint(packageId, reason, ...)</text>
+    <text x="290" y="1252" font-size="11" font-weight="500" fill="#D97706" text-anchor="middle">[User submits report with reason, description &amp; photo]</text>
+
+    <!-- Message C2: React UI x=453 -> Spring Boot x=797 -->
+    <line x1="453" y1="1295" x2="797" y2="1295" stroke="#D97706" stroke-width="2" marker-end="url(#amber-arrow)"/>
+    <text x="625" y="1284" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">C2. POST /api/public/reports</text>
+    <text x="625" y="1312" font-size="11" font-weight="500" fill="#D97706" text-anchor="middle">[multipart/form-data with photo evidence &amp; client IP]</text>
+
+    <!-- Message C3: Spring Boot x=813 -> Fabric x=1157 -->
+    <line x1="813" y1="1360" x2="1157" y2="1360" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="985" y="1349" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">C3. queryPackage(packageId)</text>
+    <text x="985" y="1377" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[Confirm exists on ledger &bull; throws 404 if missing]</text>
+
+    <!-- Message C4 (reply): Fabric x=1157 -> Spring Boot x=813 -->
+    <line x1="1157" y1="1420" x2="813" y2="1420" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="985" y="1409" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">C4. Return: Package State Verified</text>
+    <text x="985" y="1437" font-size="11" fill="#64748B" text-anchor="middle">[Package confirmed on-chain &bull; currentOwner confirmed]</text>
+
+    <!-- Message C5: Spring Boot x=813 -> Fabric x=1157 -->
+    <line x1="813" y1="1490" x2="1157" y2="1490" stroke="#2563EB" stroke-width="2" marker-end="url(#seq-arrow)"/>
+    <text x="985" y="1479" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">C5. verifyPackage(packageId, "CONSUMER")</text>
+    <text x="985" y="1507" font-size="11" font-weight="500" fill="#2563EB" text-anchor="middle">[Snapshot capture &bull; passes "CONSUMER" as verifyingParty]</text>
+
+    <!-- Message C6 (reply): Fabric x=1157 -> Spring Boot x=813 -->
+    <line x1="1157" y1="1550" x2="813" y2="1550" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="985" y="1539" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">C6. Return: Verification Snapshot JSON</text>
+    <text x="985" y="1567" font-size="11" fill="#64748B" text-anchor="middle">[{recordedOwner, provenanceStatus, expiryStatus, recallStatus}]</text>
+
+    <!-- Message C7: Spring Boot x=813 -> Postgres x=1472 -->
+    <line x1="813" y1="1620" x2="1472" y2="1620" stroke="#059669" stroke-width="2" marker-end="url(#green-arrow)"/>
+    <text x="1322" y="1609" font-size="11.5" font-weight="700" fill="#059669" text-anchor="middle">C7. consumerReportRepository.save(...)</text>
+    <text x="1322" y="1637" font-size="11" font-weight="500" fill="#047857" text-anchor="middle">[Persist report &bull; Initial status: ReportStatus.SUBMITTED]</text>
+
+    <!-- Message C8 (reply): Postgres x=1472 -> Spring Boot x=813 -->
+    <line x1="1472" y1="1680" x2="813" y2="1680" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#reply-arrow)"/>
+    <text x="1322" y="1669" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">C8. Return: ConsumerReport Persisted</text>
+    <text x="1322" y="1697" font-size="11" fill="#64748B" text-anchor="middle">[Generated report ID &amp; tracking ID saved with snapshot]</text>
+
+    <!-- Message C9 (reply): Spring Boot x=797 -> React UI x=453 -->
+    <line x1="797" y1="1750" x2="453" y2="1750" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#amber-reply-arrow)"/>
+    <text x="625" y="1739" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">C9. 201 Created: ReportResponse</text>
+    <text x="625" y="1767" font-size="11" font-weight="500" fill="#D97706" text-anchor="middle">[{trackingId, packageId, status: SUBMITTED, createdAt}]</text>
+
+    <!-- Message C10: React UI x=437 -> Consumer x=142 -->
+    <line x1="437" y1="1810" x2="142" y2="1810" stroke="#D97706" stroke-width="2" marker-end="url(#amber-arrow)"/>
+    <text x="290" y="1799" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">C10. Display Submission Confirmation</text>
+    <text x="290" y="1827" font-size="11" font-weight="500" fill="#D97706" text-anchor="middle">[Display Case Tracking ID &amp; Investigation Next Steps]</text>
+
+    <!-- ======================================================================= -->
+    <!-- 5. TOP PARTICIPANT HEADER BOXES (Crisp foreground layer with shadow)     -->
+    <!-- ======================================================================= -->
+    <g transform="translate(45, 14)" filter="url(#seq-shadow)">
+      <rect width="180" height="50" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+      <text x="90" y="24" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Consumer / Public</text>
+      <text x="90" y="40" font-size="10.5" fill="#3B82F6" text-anchor="middle">(Mobile Web / App Scanner)</text>
+    </g>
+
+    <g transform="translate(355, 14)" filter="url(#seq-shadow)">
+      <rect width="180" height="50" rx="10" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2"/>
+      <text x="90" y="24" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">React UI</text>
+      <text x="90" y="40" font-size="10.5" fill="#64748B" text-anchor="middle">TypeScript Client</text>
+    </g>
+
+    <g transform="translate(710, 14)" filter="url(#seq-shadow)">
+      <rect width="190" height="50" rx="10" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2"/>
+      <text x="95" y="24" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Spring Boot API</text>
+      <text x="95" y="40" font-size="10.5" fill="#64748B" text-anchor="middle">Controllers &amp; Services</text>
+    </g>
+
+    <g transform="translate(1070, 14)" filter="url(#seq-shadow)">
+      <rect width="190" height="50" rx="10" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2"/>
+      <text x="95" y="24" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Hyperledger Fabric</text>
+      <text x="95" y="40" font-size="10.5" fill="#64748B" text-anchor="middle">PharmaGuardContract</text>
+    </g>
+
+    <g transform="translate(1390, 14)" filter="url(#seq-shadow)">
+      <rect width="180" height="50" rx="10" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2"/>
+      <text x="90" y="24" font-size="13.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">PostgreSQL</text>
+      <text x="90" y="40" font-size="10.5" fill="#64748B" text-anchor="middle">Scan History &amp; Reports DB</text>
+    </g>
+  </g>
+
+  <!-- Standardized Architecture Footer -->
+  <line x1="40" y1="2045" x2="1710" y2="2045" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="875" y="2062" font-size="11" fill="#64748B" text-anchor="middle">PharmaGuard Architecture Specification &bull; Spring Boot 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode &bull; Role-Based Access Control</text>
+</svg>

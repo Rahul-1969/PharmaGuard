@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1280" width="1800" height="1280" style="background:#FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1800" height="1280" fill="#FFFFFF"/>
+
+  <!-- Academic Title Header -->
+  <text x="900" y="45" font-size="28" font-weight="800" fill="#1E3A8A" letter-spacing="0.5" text-anchor="middle">PHARMAGUARD — ACTIVITY DIAGRAM</text>
+  <text x="900" y="68" font-size="13.5" font-weight="500" fill="#64748B" text-anchor="middle">Supply-chain operations, dual-path verification with error branches, and independent complaint adjudication</text>
+
+  <!-- Outer Diagram Container Border -->
+  <rect x="40" y="85" width="1720" height="1135" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Inner Vector Diagram Content -->
+  <g transform="translate(40, 92)">
+<defs>
+      <marker id="act-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#2563EB" />
+      </marker>
+      <marker id="denied-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#DC2626" />
+      </marker>
+      <marker id="green-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#059669" />
+      </marker>
+      <filter id="act-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.08"/>
+      </filter>
+    </defs>
+
+    <!-- Start Node -->
+    <circle cx="830" cy="22" r="13" fill="#0F172A" />
+    <line x1="830" y1="35" x2="830" y2="60" stroke="#2563EB" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Initial Decision: Branch Operation -->
+    <polygon points="830 60, 940 85, 830 110, 720 85" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+    <text x="830" y="89" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">Operation Type?</text>
+
+    <!-- ======================================================================= -->
+    <!-- LEFT LANE: SUPPLY CHAIN WORKFLOW -->
+    <!-- ======================================================================= -->
+    <path d="M 720 85 L 360 85 L 360 120" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="470" y="76" font-size="11.5" font-weight="700" fill="#1E40AF">[Supply-Chain Operations]</text>
+
+    <!-- Partition Box Left -->
+    <rect x="45" y="120" width="630" height="990" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="45" y="120" width="630" height="32" rx="14" fill="#E2E8F0"/>
+    <rect x="45" y="140" width="630" height="12" fill="#E2E8F0"/>
+    <text x="360" y="141" font-size="13" font-weight="800" fill="#334155" text-anchor="middle">1. SUPPLY CHAIN &amp; MANUFACTURING LIFECYCLE WORKFLOW</text>
+
+    <!-- Node 1: Auth & Org Check -->
+    <g transform="translate(185, 172)" filter="url(#act-shadow)">
+      <rect width="350" height="52" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+      <text x="175" y="23" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">Authenticate Supply-Chain User &amp; Organization</text>
+      <text x="175" y="40" font-size="10.5" fill="#64748B" text-anchor="middle">Validate JWT, Account Role &amp; Approved Organization Status</text>
+    </g>
+
+    <line x1="360" y1="224" x2="360" y2="252" stroke="#2563EB" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Decision: Org Approved? -->
+    <polygon points="360 252, 450 275, 360 298, 270 275" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+    <text x="360" y="279" font-size="11.5" font-weight="700" fill="#1E40AF" text-anchor="middle">Org Approved?</text>
+
+    <!-- No: Access Denied (Visually Connected Flow) -->
+    <path d="M 270 275 L 160 275 L 160 300" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#denied-arrow)"/>
+    <text x="215" y="267" font-size="11" font-weight="700" fill="#DC2626">[No]</text>
+    
+    <g transform="translate(65, 300)" filter="url(#act-shadow)">
+      <rect width="190" height="50" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+      <text x="95" y="22" font-size="11.5" font-weight="700" fill="#991B1B" text-anchor="middle">Access Denied</text>
+      <text x="95" y="38" font-size="10" fill="#7F1D1D" text-anchor="middle">Unapproved Organization Status</text>
+    </g>
+    <!-- Denied Activity Final (Connected directly below) -->
+    <line x1="160" y1="350" x2="160" y2="376" stroke="#DC2626" stroke-width="1.8" marker-end="url(#denied-arrow)"/>
+    <circle cx="160" cy="388" r="11" fill="none" stroke="#DC2626" stroke-width="2"/>
+    <circle cx="160" cy="388" r="6" fill="#DC2626"/>
+
+    <!-- Yes: Branch action -->
+    <line x1="360" y1="298" x2="360" y2="340" stroke="#2563EB" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="375" y="322" font-size="11" font-weight="700" fill="#16A34A">[Yes: Approved]</text>
+
+    <!-- Decision: Supply-Chain Operation (Explicit Role Separation) -->
+    <polygon points="360 342, 440 365, 360 388, 280 365" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+    <text x="360" y="369" font-size="11.5" font-weight="700" fill="#1E40AF" text-anchor="middle">Operation?</text>
+
+    <!-- Path A: Manufacturer Package Creation (Label placed beside connector, away from red path) -->
+    <path d="M 280 365 L 195 365 L 195 415" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="206" y="385" font-size="9.5" font-weight="700" fill="#059669">[Manufacturer:</text>
+    <text x="206" y="398" font-size="9.5" font-weight="700" fill="#059669">Create Package]</text>
+
+    <g transform="translate(85, 415)" filter="url(#act-shadow)">
+      <rect width="220" height="58" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
+      <text x="110" y="24" font-size="11.5" font-weight="700" fill="#15803D" text-anchor="middle">Input Batch &amp; Drug Details</text>
+      <text x="110" y="42" font-size="10" fill="#166534" text-anchor="middle">packageId, productId, expiryDate</text>
+    </g>
+
+    <line x1="195" y1="473" x2="195" y2="512" stroke="#059669" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <g transform="translate(85, 512)" filter="url(#act-shadow)">
+      <rect width="220" height="68" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
+      <text x="110" y="22" font-size="11.5" font-weight="700" fill="#15803D" text-anchor="middle">Invoke Fabric createPackage</text>
+      <text x="110" y="39" font-size="9.5" fill="#166534" text-anchor="middle">State = REGISTERED on ledger</text>
+      <text x="110" y="54" font-size="9.5" fill="#166534" text-anchor="middle">Metadata mirrored in PostgreSQL</text>
+    </g>
+
+    <line x1="195" y1="580" x2="195" y2="620" stroke="#059669" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <g transform="translate(85, 620)" filter="url(#act-shadow)">
+      <rect width="220" height="58" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
+      <text x="110" y="24" font-size="11.5" font-weight="700" fill="#15803D" text-anchor="middle">Generate Package QR Code</text>
+      <text x="110" y="42" font-size="10" fill="#166534" text-anchor="middle">Client QRCodeSVG &bull; deep-link</text>
+    </g>
+
+    <!-- Path B: Authorized Custodians Handoff & State Updates (Stacked to avoid crowding diamond) -->
+    <path d="M 440 365 L 525 365 L 525 415" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="515" y="345" font-size="9" font-weight="700" fill="#0284C7" text-anchor="middle">[Approved Custodian:</text>
+    <text x="515" y="357" font-size="9" font-weight="700" fill="#0284C7" text-anchor="middle">Transfer / Update State]</text>
+
+    <g transform="translate(415, 415)" filter="url(#act-shadow)">
+      <rect width="220" height="58" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+      <text x="110" y="23" font-size="11.5" font-weight="700" fill="#0369A1" text-anchor="middle">Physical Transit &amp; Handover</text>
+      <text x="110" y="41" font-size="9.5" fill="#075985" text-anchor="middle">Off-chain logistics &bull; Verify claimed owner</text>
+    </g>
+
+    <line x1="525" y1="473" x2="525" y2="512" stroke="#0284C7" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <g transform="translate(415, 512)" filter="url(#act-shadow)">
+      <rect width="220" height="68" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+      <text x="110" y="22" font-size="11.5" font-weight="700" fill="#0369A1" text-anchor="middle">Invoke transferPackage()</text>
+      <text x="110" y="39" font-size="9.5" fill="#075985" text-anchor="middle">Checks expectedCurrentOwner</text>
+      <text x="110" y="54" font-size="9.5" fill="#075985" text-anchor="middle">Mutates currentOwner on Fabric</text>
+    </g>
+
+    <line x1="525" y1="580" x2="525" y2="620" stroke="#0284C7" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <g transform="translate(415, 620)" filter="url(#act-shadow)">
+      <rect width="220" height="58" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+      <text x="110" y="22" font-size="11.5" font-weight="700" fill="#0369A1" text-anchor="middle">Invoke updatePackageState()</text>
+      <text x="110" y="42" font-size="8.8" fill="#075985" text-anchor="middle">MANUFACTURED&rarr;DISPATCHED&rarr;RECEIVED&rarr;AVAILABLE</text>
+    </g>
+
+    <!-- Join Supply Chain Final Nodes -->
+    <line x1="195" y1="678" x2="195" y2="725" stroke="#059669" stroke-width="2"/>
+    <line x1="525" y1="678" x2="525" y2="725" stroke="#0284C7" stroke-width="2"/>
+    <line x1="195" y1="725" x2="360" y2="725" stroke="#475569" stroke-width="2"/>
+    <line x1="525" y1="725" x2="360" y2="725" stroke="#475569" stroke-width="2"/>
+    <line x1="360" y1="725" x2="360" y2="770" stroke="#475569" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Supply Chain Activity Final -->
+    <circle cx="360" cy="790" r="14" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+    <circle cx="360" cy="790" r="8" fill="#0F172A"/>
+
+    <!-- ======================================================================= -->
+    <!-- RIGHT LANE: VERIFICATION & COMPLAINT HANDLING -->
+    <!-- ======================================================================= -->
+    <path d="M 940 85 L 1160 85 L 1160 120" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="1000" y="76" font-size="11.5" font-weight="700" fill="#1E40AF">[Verification &amp; Complaints]</text>
+
+    <!-- Partition Box Right (Expanded to width=970, height=990 for generous margins) -->
+    <rect x="705" y="120" width="970" height="990" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="705" y="120" width="970" height="32" rx="14" fill="#E2E8F0"/>
+    <rect x="705" y="140" width="970" height="12" fill="#E2E8F0"/>
+    <text x="1190" y="141" font-size="13" font-weight="800" fill="#334155" text-anchor="middle">2. DUAL-PATH VERIFICATION, ANOMALY HEURISTICS &amp; COMPLAINT GOVERNANCE</text>
+
+    <!-- Scan Node -->
+    <g transform="translate(985, 165)" filter="url(#act-shadow)">
+      <rect width="350" height="45" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
+      <text x="175" y="27" font-size="12" font-weight="700" fill="#4C1D95" text-anchor="middle">User Scans Package QR Code (Mobile / Web)</text>
+    </g>
+
+    <line x1="1160" y1="210" x2="1160" y2="235" stroke="#7C3AED" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Decision: Consumer Authenticated? (3-Way: Anonymous, ROLE_CONSUMER, Unauthorized Role) -->
+    <polygon points="1160 235, 1270 259, 1160 283, 1050 259" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2"/>
+    <text x="1160" y="263" font-size="11.5" font-weight="700" fill="#5B21B6" text-anchor="middle">User Authenticated?</text>
+
+    <!-- Path 1: Anonymous Public -->
+    <line x1="1050" y1="259" x2="890" y2="259" stroke="#8B5CF6" stroke-width="1.8"/>
+    <line x1="890" y1="259" x2="890" y2="300" stroke="#8B5CF6" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <text x="910" y="251" font-size="10.5" font-weight="700" fill="#6D28D9">[No: Anonymous Public]</text>
+
+    <g transform="translate(765, 300)" filter="url(#act-shadow)">
+      <rect width="250" height="58" rx="10" fill="#FAF5FF" stroke="#8B5CF6" stroke-width="1.5"/>
+      <text x="125" y="20" font-size="11.5" font-weight="700" fill="#6D28D9" text-anchor="middle">GET /api/public/verify/{packageId}</text>
+      <text x="125" y="36" font-size="10" fill="#4C1D95" text-anchor="middle">Fabric verifyPackage (Public)</text>
+      <text x="125" y="50" font-size="9" fill="#4C1D95" text-anchor="middle">No Anomaly Heuristics &bull; Zero DB Read/Write</text>
+    </g>
+
+    <!-- Path 2: Authenticated Consumer -->
+    <line x1="1270" y1="259" x2="1430" y2="259" stroke="#7C3AED" stroke-width="2"/>
+    <line x1="1430" y1="259" x2="1430" y2="300" stroke="#7C3AED" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="1390" y="251" font-size="10.5" font-weight="700" fill="#5B21B6">[Yes: ROLE_CONSUMER]</text>
+
+    <g transform="translate(1295, 300)" filter="url(#act-shadow)">
+      <rect width="270" height="65" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8"/>
+      <text x="135" y="19" font-size="11.5" font-weight="700" fill="#5B21B6" text-anchor="middle">GET /api/consumer/verify/{packageId}</text>
+      <text x="135" y="34" font-size="10" fill="#4C1D95" text-anchor="middle">Fabric verifyPackage + queryPackage</text>
+      <text x="135" y="47" font-size="9.5" fill="#4C1D95" text-anchor="middle">PostgreSQL History &amp; Anomaly Evaluation</text>
+      <text x="135" y="59" font-size="9" fill="#4C1D95" text-anchor="middle">scanHistoryRepository.save(ConsumerScanHistory)</text>
+    </g>
+
+    <!-- Path 3: Authenticated but Unauthorized Role -->
+    <line x1="1160" y1="283" x2="1160" y2="305" stroke="#DC2626" stroke-width="2" marker-end="url(#denied-arrow)"/>
+    <text x="1170" y="297" font-size="9.5" font-weight="700" fill="#DC2626">[Unauthorized Role]</text>
+
+    <g transform="translate(1065, 305)" filter="url(#act-shadow)">
+      <rect width="190" height="46" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+      <text x="95" y="20" font-size="11" font-weight="700" fill="#991B1B" text-anchor="middle">Access Denied</text>
+      <text x="95" y="35" font-size="9.5" fill="#7F1D1D" text-anchor="middle">Unauthorized Role (@PreAuthorize)</text>
+    </g>
+    <line x1="1160" y1="351" x2="1160" y2="374" stroke="#DC2626" stroke-width="1.8" marker-end="url(#denied-arrow)"/>
+    <circle cx="1160" cy="386" r="11" fill="none" stroke="#DC2626" stroke-width="2"/>
+    <circle cx="1160" cy="386" r="6" fill="#DC2626"/>
+
+    <!-- Join verification results around denied node -->
+    <line x1="890" y1="358" x2="890" y2="395" stroke="#8B5CF6" stroke-width="1.8"/>
+    <line x1="1430" y1="365" x2="1430" y2="395" stroke="#7C3AED" stroke-width="1.8"/>
+    <line x1="890" y1="395" x2="1030" y2="395" stroke="#475569" stroke-width="2"/>
+    <line x1="1430" y1="395" x2="1290" y2="395" stroke="#475569" stroke-width="2"/>
+    <path d="M 1030 395 C 1050 410, 1050 410, 1100 410 L 1160 410" fill="none" stroke="#475569" stroke-width="2"/>
+    <path d="M 1290 395 C 1270 410, 1270 410, 1220 410 L 1160 410" fill="none" stroke="#475569" stroke-width="2"/>
+    <line x1="1160" y1="410" x2="1160" y2="430" stroke="#475569" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Decision: Package Exists on Ledger? (Handling Unknown Package ID -> 404 Not Found) -->
+    <polygon points="1160 430, 1270 453, 1160 476, 1050 453" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+    <text x="1160" y="457" font-size="11" font-weight="700" fill="#1E40AF" text-anchor="middle">Package On Ledger?</text>
+
+    <!-- Package Not Found (404) (Shifted left to provide generous gap from warning box) -->
+    <path d="M 1050 453 L 810 453 L 810 475" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#denied-arrow)"/>
+    <text x="930" y="445" font-size="10.5" font-weight="700" fill="#DC2626">[No: 404 Not Found]</text>
+
+    <g transform="translate(712, 475)" filter="url(#act-shadow)">
+      <rect width="196" height="46" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+      <text x="98" y="19" font-size="10.5" font-weight="700" fill="#991B1B" text-anchor="middle">Package Not Found (404)</text>
+      <text x="98" y="33" font-size="8.8" fill="#7F1D1D" text-anchor="middle">Unregistered / Missing on Fabric ledger</text>
+    </g>
+    <line x1="810" y1="521" x2="810" y2="544" stroke="#DC2626" stroke-width="1.8" marker-end="url(#denied-arrow)"/>
+    <circle cx="810" cy="554" r="10" fill="none" stroke="#DC2626" stroke-width="2"/>
+    <circle cx="810" cy="554" r="5" fill="#DC2626"/>
+
+    <!-- Package Exists: Continue to verification check -->
+    <line x1="1160" y1="476" x2="1160" y2="500" stroke="#2563EB" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="1170" y="491" font-size="10" font-weight="700" fill="#16A34A">[Yes: Exists]</text>
+
+    <!-- Decision: Verification Outcome -->
+    <polygon points="1160 500, 1265 523, 1160 546, 1055 523" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+    <text x="1160" y="527" font-size="11.5" font-weight="700" fill="#1E40AF" text-anchor="middle">Authentic &amp; Clear?</text>
+
+    <!-- Clear: Show Green Badge (Placed distinctly on the right at x=1380 with ZERO overlap) -->
+    <line x1="1265" y1="523" x2="1380" y2="523" stroke="#059669" stroke-width="2" marker-end="url(#green-arrow)"/>
+    <text x="1295" y="515" font-size="11" font-weight="700" fill="#059669">[Yes: Clear]</text>
+
+    <g transform="translate(1380, 497)" filter="url(#act-shadow)">
+      <rect width="195" height="52" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+      <text x="97" y="22" font-size="12" font-weight="700" fill="#065F46" text-anchor="middle">Display Authentic Badge</text>
+      <text x="97" y="38" font-size="9.5" fill="#047857" text-anchor="middle">Safe for consumption &bull; Identity valid</text>
+    </g>
+    <!-- Authentic End Node -->
+    <line x1="1477" y1="549" x2="1477" y2="580" stroke="#059669" stroke-width="1.8" marker-end="url(#green-arrow)"/>
+    <circle cx="1477" cy="592" r="12" fill="none" stroke="#059669" stroke-width="2"/>
+    <circle cx="1477" cy="592" r="7" fill="#059669"/>
+
+    <!-- Warning / Suspicious Path (Separated with 75px clean gap from 404 final node) -->
+    <line x1="1160" y1="546" x2="1160" y2="570" stroke="#DC2626" stroke-width="2" marker-end="url(#denied-arrow)"/>
+    <text x="1170" y="561" font-size="10.5" font-weight="700" fill="#DC2626">[Warning / Anomaly]</text>
+
+    <!-- Refined Warning Box (Shifted to x=895, y=570 for 75px clearance from 404 termination marker) -->
+    <g transform="translate(895, 570)" filter="url(#act-shadow)">
+      <rect width="480" height="96" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="240" y="17" font-size="12" font-weight="800" fill="#991B1B" text-anchor="middle">Display Verification Warning / Risk Flags</text>
+      <text x="240" y="33" font-size="9.5" font-weight="600" fill="#7F1D1D" text-anchor="middle">&bull; On-Chain Flags: Recall status, dynamic expiry check &amp; lifecycle state</text>
+      <text x="240" y="47" font-size="9.5" font-weight="600" fill="#7F1D1D" text-anchor="middle">&bull; Consumer Scan Anomalies: SOLD_RESCAN | REPEAT_SCAN | RECALL_OR_EXPIRY</text>
+      <line x1="20" y1="53" x2="460" y2="53" stroke="#FECACA" stroke-width="1"/>
+      <text x="240" y="65" font-size="8.8" font-weight="700" fill="#991B1B" text-anchor="middle">PROVENANCE_CONFLICT is not normally evaluated in current consumer verification paths</text>
+      <text x="240" y="77" font-size="8.8" font-weight="700" fill="#991B1B" text-anchor="middle">because verifyingParty is omitted.</text>
+      <text x="240" y="89" font-size="8" fill="#64748B" text-anchor="middle">Note: Digital QR scan alone does not verify physical chemical authenticity</text>
+    </g>
+
+    <line x1="1125" y1="666" x2="1125" y2="682" stroke="#7C3AED" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Decision: File Complaint? (Independent submission allowed anytime) -->
+    <polygon points="1125 682, 1240 703, 1125 724, 1010 703" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.8"/>
+    <text x="1125" y="706" font-size="11" font-weight="700" fill="#5B21B6" text-anchor="middle">Submit Report? (Optional)</text>
+
+    <!-- No Report -->
+    <line x1="1010" y1="703" x2="935" y2="703" stroke="#64748B" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <text x="965" y="695" font-size="10.5" font-weight="600" fill="#64748B">[No]</text>
+    <circle cx="920" cy="703" r="11" fill="none" stroke="#64748B" stroke-width="2"/>
+    <circle cx="920" cy="703" r="6" fill="#64748B"/>
+
+    <!-- Yes Report -->
+    <line x1="1125" y1="724" x2="1125" y2="744" stroke="#7C3AED" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="1135" y="736" font-size="10" font-weight="700" fill="#5B21B6">[Yes: File Report]</text>
+
+    <!-- Receive Complaint Submission Action -->
+    <g transform="translate(915, 744)" filter="url(#act-shadow)">
+      <rect width="420" height="42" rx="10" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.8"/>
+      <text x="210" y="18" font-size="12" font-weight="700" fill="#5B21B6" text-anchor="middle">Receive Complaint Submission</text>
+      <text x="210" y="33" font-size="9.5" fill="#6D28D9" text-anchor="middle">POST /api/public/reports - Package ID, reason, description &amp; photo evidence</text>
+    </g>
+
+    <line x1="1125" y1="786" x2="1125" y2="802" stroke="#7C3AED" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Decision: Package on Fabric? (Independent Complaint Package Validation) -->
+    <polygon points="1125 800, 1220 818, 1125 836, 1030 818" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+    <text x="1125" y="822" font-size="10.5" font-weight="700" fill="#1E40AF" text-anchor="middle">Package on Fabric?</text>
+
+    <!-- Branch: No -> Reject 404 (Uncrowded, spacious connector) -->
+    <line x1="1220" y1="818" x2="1365" y2="818" stroke="#DC2626" stroke-width="2" marker-end="url(#denied-arrow)"/>
+    <text x="1290" y="810" font-size="10" font-weight="700" fill="#DC2626" text-anchor="middle">[No: 404 Not Found]</text>
+
+    <g transform="translate(1365, 796)" filter="url(#act-shadow)">
+      <rect width="215" height="44" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+      <text x="107" y="18" font-size="11" font-weight="700" fill="#991B1B" text-anchor="middle">Package Not Found (404)</text>
+      <text x="107" y="33" font-size="9" fill="#7F1D1D" text-anchor="middle">Complaint Rejected &bull; Unpersisted</text>
+    </g>
+    <line x1="1472" y1="840" x2="1472" y2="860" stroke="#DC2626" stroke-width="1.8" marker-end="url(#denied-arrow)"/>
+    <circle cx="1472" cy="870" r="10" fill="none" stroke="#DC2626" stroke-width="2"/>
+    <circle cx="1472" cy="870" r="5" fill="#DC2626"/>
+
+    <!-- Branch: Yes -> Capture Snapshot & Persist -->
+    <line x1="1125" y1="836" x2="1125" y2="856" stroke="#7C3AED" stroke-width="2" marker-end="url(#act-arrow)"/>
+    <text x="1135" y="849" font-size="9.5" font-weight="700" fill="#16A34A">[Yes: Validated]</text>
+
+    <!-- Complaint Verification Snapshot & Persistence -->
+    <g transform="translate(930, 856)" filter="url(#act-shadow)">
+      <rect width="390" height="48" rx="10" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.8"/>
+      <text x="195" y="18" font-size="11" font-weight="700" fill="#5B21B6" text-anchor="middle">Capture Snapshot &amp; Persist Complaint</text>
+      <text x="195" y="31" font-size="9" fill="#6D28D9" text-anchor="middle">Captures on-chain snapshot &bull; Status = ReportStatus.SUBMITTED</text>
+      <text x="195" y="42" font-size="8.5" fill="#6D28D9" text-anchor="middle">ConsumerReport saved in PostgreSQL &bull; Generates Case Tracking ID</text>
+    </g>
+
+    <!-- Supporting Activity: Manufacturer Read-Only Complaint Visibility -->
+    <g transform="translate(715, 858)">
+      <rect width="195" height="44" rx="8" fill="#F0FDF4" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="97" y="16" font-size="10" font-weight="700" fill="#15803D" text-anchor="middle">Manufacturer Visibility (Read-Only)</text>
+      <text x="97" y="28" font-size="9" fill="#166534" text-anchor="middle">GET /api/manufacturer/reports</text>
+      <text x="97" y="38" font-size="8" fill="#047857" text-anchor="middle">Passive fleet inspection &bull; Non-adjudicating</text>
+    </g>
+    <!-- Dashed association from complaint persistence to manufacturer observation -->
+    <line x1="930" y1="880" x2="910" y2="880" stroke="#059669" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#green-arrow)"/>
+
+    <!-- Sequential Main Path: Admin Reviews Complaint & Evidence -->
+    <line x1="1125" y1="904" x2="1125" y2="924" stroke="#DC2626" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <g transform="translate(965, 924)" filter="url(#act-shadow)">
+      <rect width="320" height="40" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="160" y="18" font-size="11.5" font-weight="700" fill="#991B1B" text-anchor="middle">Admin Reviews Complaint &amp; Evidence</text>
+      <text x="160" y="31" font-size="9.5" fill="#7F1D1D" text-anchor="middle">Inspects photo evidence, description &amp; snapshot</text>
+    </g>
+
+    <!-- Direct connection to Admin Decision -->
+    <line x1="1125" y1="964" x2="1125" y2="980" stroke="#DC2626" stroke-width="2" marker-end="url(#act-arrow)"/>
+
+    <!-- Admin Review Decision -->
+    <polygon points="1125 980, 1235 1000, 1125 1020, 1015 1000" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+    <text x="1125" y="1004" font-size="11.5" font-weight="700" fill="#991B1B" text-anchor="middle">Admin Decision?</text>
+
+    <!-- Branch 1: Resolve -->
+    <path d="M 1015 1000 L 780 1000 L 780 1022" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <text x="840" y="992" font-size="10.5" font-weight="700" fill="#059669">[RESOLVED]</text>
+    <rect x="720" y="1022" width="120" height="28" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+    <text x="780" y="1040" font-size="10.5" font-weight="700" fill="#065F46" text-anchor="middle">Status = RESOLVED</text>
+    <line x1="780" y1="1050" x2="780" y2="1066" stroke="#059669" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <circle cx="780" cy="1074" r="10" fill="none" stroke="#059669" stroke-width="2"/>
+    <circle cx="780" cy="1074" r="5" fill="#059669"/>
+
+    <!-- Branch 2: Reject -->
+    <line x1="1125" y1="1020" x2="1125" y2="1028" stroke="#64748B" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <text x="1135" y="1027" font-size="10" font-weight="700" fill="#64748B">[REJECTED]</text>
+    <rect x="1065" y="1028" width="120" height="28" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+    <text x="1125" y="1046" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Status = REJECTED</text>
+    <line x1="1125" y1="1056" x2="1125" y2="1068" stroke="#64748B" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <circle cx="1125" cy="1076" r="10" fill="none" stroke="#64748B" stroke-width="2"/>
+    <circle cx="1125" cy="1076" r="5" fill="#64748B"/>
+
+    <!-- Branch 3: Escalate to Authority (Spacious Lower-Right Corner with Wide Margin) -->
+    <path d="M 1235 1000 L 1410 1000 L 1410 1016" fill="none" stroke="#D97706" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <text x="1275" y="992" font-size="10.5" font-weight="700" fill="#D97706">[ESCALATED_TO_AUTHORITY]</text>
+    <rect x="1290" y="1016" width="240" height="24" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+    <text x="1410" y="1032" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">Status = ESCALATED_TO_AUTHORITY</text>
+    
+    <!-- Regulatory Review & Note Appending -->
+    <line x1="1410" y1="1040" x2="1410" y2="1048" stroke="#D97706" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+
+    <g transform="translate(1270, 1048)" filter="url(#act-shadow)">
+      <rect width="280" height="42" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+      <text x="140" y="16" font-size="10" font-weight="700" fill="#92400E" text-anchor="middle">Authority Reviews Escalated Case &amp; Adds Notes</text>
+      <text x="140" y="28" font-size="9" fill="#B45309" text-anchor="middle">GET /api/authority/reports &bull; PATCH /{id}/notes</text>
+      <text x="140" y="38" font-size="8" font-weight="600" fill="#78350F" text-anchor="middle">*Authority inspection notes do not modify complaint status</text>
+    </g>
+    
+    <!-- Terminal Node on Regulatory Review with Generous Border Clearance (cx=1596, right edge 1606 << panel right border 1675) -->
+    <line x1="1550" y1="1069" x2="1584" y2="1069" stroke="#D97706" stroke-width="1.8" marker-end="url(#act-arrow)"/>
+    <circle cx="1596" cy="1069" r="10" fill="none" stroke="#D97706" stroke-width="2"/>
+    <circle cx="1596" cy="1069" r="5" fill="#D97706"/>
+  </g>
+
+  <!-- Standardized Architecture Footer -->
+  <line x1="40" y1="1250" x2="1760" y2="1250" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="900" y="1267" font-size="11" fill="#64748B" text-anchor="middle">PharmaGuard Architecture Specification &bull; Spring Boot 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode &bull; Role-Based Access Control</text>
+</svg>

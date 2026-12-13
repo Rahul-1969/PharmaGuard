@@ -1,0 +1,95 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam roundCorner 12
+skinparam packageStyle rectangle
+
+skinparam actor {
+    BorderColor #1E3A8A
+    BackgroundColor #EFF6FF
+    FontColor #1E293B
+    FontSize 13
+}
+
+skinparam usecase {
+    BackgroundColor #F8FAFC
+    BorderColor #3B82F6
+    FontColor #0F172A
+    FontSize 12
+    ArrowColor #2563EB
+}
+
+title PHARMAGUARD — USE-CASE DIAGRAM\n<size:12>Verified actor-to-use-case associations with direct individual connections</size>
+
+actor "Manufacturer\n(ROLE_MANUFACTURER)" as M
+actor "Supply Custodian\n(Distributor / Wholesaler / Pharmacy)" as SC
+actor "Public User\n(ANONYMOUS)" as PUB
+actor "Consumer\n(ROLE_CONSUMER)" as C
+actor "Administrator\n(ROLE_ADMIN)" as A
+actor "Regulatory Authority\n(ROLE_AUTHORITY)" as RA
+
+' Standard UML Actor Generalization: Consumer inherits Public User
+C -up-|> PUB
+
+rectangle "PharmaGuard System Boundary" {
+    package "1. Supply Chain & Package Lifecycle Subsystem" {
+        usecase "Register Medicine Package\n(createPackage • Fabric Chaincode)" as UC_REG
+        usecase "Generate Cryptographic ID and QR\n(Client QRCodeSVG & deep-link)" as UC_QR
+        usecase "View Assigned Complaints (Read-Only)\n(GET /api/manufacturer/reports)" as UC_MFG_REP
+        usecase "Record Authorized Transfer\n(POST /api/chaincode/test-transfer/{id} • transferPackage)" as UC_TRF
+        usecase "Update Package State\n(POST /api/chaincode/test-update/{id} • updatePackageState)" as UC_ST
+        usecase "View Package Details\n(GET /api/manufacturer/packages/{id})" as UC_MFG_DASH
+    }
+
+    package "2. Public & Consumer Verification Subsystem" {
+        usecase "Anonymous QR Verification\n(GET /api/public/verify/{packageId})" as UC_PUB_VER
+        usecase "Consumer Verification with Dynamic Anomaly Warnings\n(GET /api/consumer/verify/{id})" as UC_CON_VER
+        usecase "Submit Tamper / Counterfeit Complaint\n(POST /api/public/reports with multipart photo)" as UC_SUBMIT_REP
+        usecase "View Personal Scan History\n(GET /api/consumer/scan-history)" as UC_SCAN_HIST
+    }
+
+    package "3. Governance, Administration & Regulatory Oversight Subsystem" {
+        usecase "Manage Users & Account Status\n(GET /api/admin/users, PATCH /{id}/status)" as UC_ADM_USERS
+        usecase "Approve, Reject, or Suspend Organizations\n(POST /api/admin/organizations/{id}/*)" as UC_ADM_ORGS
+        usecase "Provision Regulatory Authority Accounts\n(POST /api/admin/authority)" as UC_ADM_AUTH
+        usecase "Review Complaints & Adjudicate Status\n(PATCH /api/admin/reports/{id}/status: RESOLVED, REJECTED)" as UC_ADM_REPS
+        usecase "Escalate Complaint to Authority\n(Status → ESCALATED_TO_AUTHORITY)" as UC_ADM_ESC
+        usecase "Audit Provenance & Ledger Consistency\n(AdminAudit cross-checking Fabric ledger & PostgreSQL)" as UC_ADM_AUDIT
+        usecase "Review Escalated Investigation Cases\n(GET /api/authority/reports)" as UC_RA_REVIEW
+        usecase "Add Regulatory Notes\n(PATCH /api/authority/reports/{id}/notes)" as UC_RA_NOTES
+    }
+}
+
+' Manufacturer connections
+M -- UC_REG
+M -- UC_QR
+M -- UC_MFG_REP
+M -- UC_MFG_DASH
+
+' Supply Custodian connections
+SC -- UC_TRF
+SC -- UC_ST
+
+' Public User connections
+PUB -- UC_PUB_VER
+PUB -- UC_SUBMIT_REP
+
+' Consumer connections
+C -- UC_CON_VER
+C -- UC_SUBMIT_REP
+C -- UC_SCAN_HIST
+
+' Administrator connections
+A -- UC_ADM_USERS
+A -- UC_ADM_ORGS
+A -- UC_ADM_AUTH
+A -- UC_ADM_REPS
+A -- UC_ADM_ESC
+A -- UC_ADM_AUDIT
+
+' Regulatory Authority connections
+RA -- UC_RA_REVIEW
+RA -- UC_RA_NOTES
+
+footer PharmaGuard Architecture Specification • Spring Boot 3.3.3 / 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode • Role-Based Access Control
+@enduml

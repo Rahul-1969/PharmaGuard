@@ -66,3 +66,4 @@ blockchain/fabric-samples/test-network/log.txt
 *.tar.gz
 uploads/
 .gradle/
+docs/handoff/

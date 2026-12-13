@@ -1,0 +1,55 @@
+stateDiagram-v2
+    [*] --> REGISTERED : createPackage()
+
+    state REGISTERED {
+        direction LR
+        description: Package metadata & digital identity created
+    }
+    state MANUFACTURED {
+        description: Physical batch manufactured & packaged
+    }
+    state DISPATCHED {
+        description: Released for logistics transport
+    }
+    state RECEIVED {
+        description: Acknowledged by supply-chain node
+    }
+    state AVAILABLE {
+        description: Stocked and available at retail pharmacy
+    }
+    state SOLD {
+        description: Dispensed to consumer
+    }
+    state RETURNED {
+        description: Returned to pharmacy inventory
+    }
+
+    REGISTERED --> MANUFACTURED : updatePackageState("MANUFACTURED")
+    MANUFACTURED --> DISPATCHED : updatePackageState("DISPATCHED")
+    DISPATCHED --> RECEIVED : updatePackageState("RECEIVED")
+    RECEIVED --> AVAILABLE : updatePackageState("AVAILABLE")
+    AVAILABLE --> SOLD : updatePackageState("SOLD")
+    SOLD --> RETURNED : updatePackageState("RETURNED")
+    RETURNED --> AVAILABLE : updatePackageState("AVAILABLE")
+
+    state "TERMINAL STATES (No Outbound Transitions • ALLOWED_TRANSITIONS = Set.of())" as TerminalStates {
+        state RECALLED {
+            description: [INTENDED] Manufacturer Batch Recall / Admin • [API] 5 supply-chain roles • [SM] Universal entry
+        }
+        state "EXPIRED (Explicit On-Chain State)" as EXPIRED {
+            description: [INTENDED] Custodians / Admin • [API] 5 supply-chain roles • [SM] Universal entry
+        }
+        state BLOCKED {
+            description: [INTENDED] Admin Quarantine • [API] 5 supply-chain roles • [SM] Universal entry
+        }
+    }
+
+    REGISTERED --> TerminalStates : updatePackageState("RECALLED"|"EXPIRED"|"BLOCKED")
+    MANUFACTURED --> TerminalStates : updatePackageState()
+    DISPATCHED --> TerminalStates : updatePackageState()
+    RECEIVED --> TerminalStates : updatePackageState()
+    AVAILABLE --> TerminalStates : updatePackageState()
+    SOLD --> TerminalStates : updatePackageState()
+    RETURNED --> TerminalStates : updatePackageState()
+
+    TerminalStates --> [*]

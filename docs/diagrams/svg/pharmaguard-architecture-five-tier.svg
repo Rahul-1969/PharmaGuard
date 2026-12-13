@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1180" width="1800" height="1180" style="background:#FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1800" height="1180" fill="#FFFFFF"/>
+
+  <!-- Academic Title Header -->
+  <text x="900" y="45" font-size="28" font-weight="800" fill="#1E3A8A" letter-spacing="0.5" text-anchor="middle">PHARMAGUARD: FIVE-TIER ENTERPRISE BLOCKCHAIN SYSTEM ARCHITECTURE OVERVIEW</text>
+  <text x="900" y="68" font-size="13.5" font-weight="500" fill="#64748B" text-anchor="middle">Permissioned Hyperledger Fabric Provenance, Dual-Path Consumer Verification, and Administrative Adjudication</text>
+
+  <!-- Outer Diagram Container Border -->
+  <rect x="40" y="85" width="1720" height="1035" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Inner Vector Diagram Content -->
+  <g transform="translate(40, 92)">
+<defs>
+    <marker id="arrow-down" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto">
+      <polygon points="0 0, 8 0, 4 7" fill="#000000" />
+    </marker>
+    <marker id="arrow-up" markerWidth="8" markerHeight="8" refX="4" refY="1" orient="auto">
+      <polygon points="0 7, 8 7, 4 0" fill="#000000" />
+    </marker>
+    <marker id="arrow-right" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0, 7 4, 0 8" fill="#000000" />
+    </marker>
+    <marker id="arrow-left" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto">
+      <polygon points="7 0, 0 4, 7 8" fill="#000000" />
+    </marker>
+  </defs>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 1: PRESENTATION LAYER -->
+  <!-- ======================================================================= -->
+  <g id="tier-1">
+    <rect x="30" y="5" width="1680" height="160" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+    <line x1="225" y1="5" x2="225" y2="165" stroke="#000000" stroke-width="1.5"/>
+    <line x1="1275" y1="5" x2="1275" y2="165" stroke="#000000" stroke-width="1.5"/>
+
+    <!-- Left Column -->
+    <text x="127" y="65" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" text-anchor="middle">Tier 1:</text>
+    <text x="127" y="88" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Presentation</text>
+    <text x="127" y="108" font-family="'Times New Roman', Times, serif" font-size="13" font-style="italic" text-anchor="middle">(Frontend)</text>
+
+    <!-- Center Column -->
+    <rect x="245" y="15" width="1010" height="30" fill="#F8FAFC" stroke="#000000" stroke-width="1.2"/>
+    <text x="750" y="35" font-family="'Times New Roman', Times, serif" font-size="13" font-weight="bold" text-anchor="middle">Single Page Application (React 19 + TypeScript + Vite)</text>
+
+    <!-- Sub-box 1: Manufacturer Portal -->
+    <rect x="245" y="55" width="242" height="95" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="366" y="73" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Manufacturer Portal</text>
+    <text x="366" y="87" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">Package Registration &amp; Fleet View</text>
+    <line x1="255" y1="93" x2="477" y2="93" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="255" y="108" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Batch &amp; drug data entry forms</text>
+    <text x="255" y="122" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; POST /api/chaincode/test-create</text>
+    <text x="255" y="136" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Fleet catalog &amp; anomaly status</text>
+
+    <!-- Sub-box 2: Supply Custodian Portals -->
+    <rect x="501" y="55" width="242" height="95" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="622" y="73" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Supply Custodian Portals</text>
+    <text x="622" y="87" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">Distributor / Wholesaler / Pharmacy</text>
+    <line x1="511" y1="93" x2="733" y2="93" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="511" y="108" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Authorized custody transfers</text>
+    <text x="511" y="122" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; POST /api/chaincode/test-transfer</text>
+    <text x="511" y="136" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Package state machine progression</text>
+
+    <!-- Sub-box 3: Consumer Verification UI -->
+    <rect x="757" y="55" width="242" height="95" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="878" y="73" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Consumer Verification UI</text>
+    <text x="878" y="87" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">QR Scan &amp; Verification Receipts</text>
+    <line x1="767" y1="93" x2="989" y2="93" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="767" y="108" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Camera scanner (Html5Qrcode)</text>
+    <text x="767" y="122" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Dual verification receipts &amp; badges</text>
+    <text x="767" y="136" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Personal scan history dashboard</text>
+
+    <!-- Sub-box 4: Governance & Reporting -->
+    <rect x="1013" y="55" width="242" height="95" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="1134" y="73" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Governance &amp; Public UI</text>
+    <text x="1134" y="87" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">Admin, Authority &amp; Public Reporting</text>
+    <line x1="1023" y1="93" x2="1245" y2="93" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1023" y="108" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Anonymous complaint submission</text>
+    <text x="1023" y="122" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Admin adjudication &amp; user control</text>
+    <text x="1023" y="136" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Regulatory dossier inspection</text>
+
+    <!-- Right Column -->
+    <text x="1293" y="42" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; React 19, TypeScript and Vite Single Page Application (SPA)</text>
+    <text x="1293" y="67" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Role-based portals with ProtectedRoute route authorization</text>
+    <text x="1293" y="92" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Client-side QR generation via QRCodeSVG (qrcode.react)</text>
+    <text x="1293" y="117" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Camera-based QR code scanning via Html5Qrcode library</text>
+    <text x="1293" y="142" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Anonymous public verification and tamper complaint reporting</text>
+  </g>
+
+  <!-- Gap 1 Connector -->
+  <line x1="750" y1="168" x2="750" y2="192" stroke="#000000" stroke-width="1.6" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <text x="765" y="184" font-family="'Times New Roman', Times, serif" font-size="11" font-weight="bold" fill="#000000">REST APIs / JSON over HTTPS (Stateless Client-Server)</text>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 2: GATEWAY & SECURITY LAYER -->
+  <!-- ======================================================================= -->
+  <g id="tier-2">
+    <rect x="30" y="195" width="1680" height="160" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+    <line x1="225" y1="195" x2="225" y2="355" stroke="#000000" stroke-width="1.5"/>
+    <line x1="1275" y1="195" x2="1275" y2="355" stroke="#000000" stroke-width="1.5"/>
+
+    <!-- Left Column -->
+    <text x="127" y="255" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" text-anchor="middle">Tier 2:</text>
+    <text x="127" y="278" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Gateway &amp;</text>
+    <text x="127" y="301" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Security</text>
+
+    <!-- Center Column -->
+    <rect x="245" y="205" width="1010" height="28" fill="#F8FAFC" stroke="#000000" stroke-width="1.2"/>
+    <text x="750" y="224" font-family="'Times New Roman', Times, serif" font-size="12.5" font-weight="bold" text-anchor="middle">API Gateway, Authentication &amp; Security Layer (Spring Boot + Spring Security)</text>
+
+    <!-- Component 1: Spring Security & JWT Engine -->
+    <rect x="245" y="241" width="485" height="66" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="487" y="259" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Spring Security &amp; JWT Authentication Engine</text>
+    <text x="255" y="277" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#1E293B">&bull; JwtAuthenticationFilter: Bearer token validation, parsing &amp; SecurityContext</text>
+    <text x="255" y="293" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#1E293B">&bull; Method-level RBAC: @PreAuthorize("hasRole(...)") across 7 authorized roles</text>
+
+    <!-- Bi-directional Arrow between Security & Gateway -->
+    <line x1="733" y1="274" x2="760" y2="274" stroke="#000000" stroke-width="1.4" marker-start="url(#arrow-left)" marker-end="url(#arrow-right)"/>
+
+    <!-- Component 2: Spring Boot REST API Gateway -->
+    <rect x="763" y="241" width="492" height="66" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="1009" y="259" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Spring Boot REST API Gateway &amp; Request Dispatcher</text>
+    <text x="773" y="277" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#1E293B">&bull; Central DispatcherServlet routing, DTO binding &amp; CORS origin filter</text>
+    <text x="773" y="293" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#1E293B">&bull; Controllers: AuthController, PublicController, ConsumerController, AdminController</text>
+
+    <!-- Sub-box: 2FA & Brevo SMTP Delivery -->
+    <rect x="245" y="313" width="1010" height="34" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="462" y="334" font-family="'Times New Roman', Times, serif" font-size="10.5" font-weight="bold" text-anchor="middle">Two-Factor &amp; Consumer OTP Engine (OtpService &bull; SHA-256 Hashing &bull; 10-Min Expiry)</text>
+    <line x1="680" y1="313" x2="680" y2="347" stroke="#000000" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="967" y="334" font-family="'Times New Roman', Times, serif" font-size="10.5" font-weight="bold" text-anchor="middle">External Service: Brevo SMTP (Transactional Email OTP Delivery via JavaMailSender)</text>
+
+    <!-- Right Column -->
+    <text x="1293" y="225" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Spring Security 6 with stateless SessionCreationPolicy.STATELESS</text>
+    <text x="1293" y="252" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Custom JwtAuthenticationFilter resolving authenticated principals</text>
+    <text x="1293" y="279" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Fine-grained RBAC for 7 system roles via @PreAuthorize annotations</text>
+    <text x="1293" y="306" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Two-Factor Authentication (2FA) for approved supply-chain organizations</text>
+    <text x="1293" y="333" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; External Brevo SMTP delivering time-sensitive email verification codes</text>
+  </g>
+
+  <!-- Gap 2 Connector -->
+  <line x1="750" y1="358" x2="750" y2="382" stroke="#000000" stroke-width="1.6" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <text x="765" y="374" font-family="'Times New Roman', Times, serif" font-size="11" font-weight="bold" fill="#000000">Controller-to-Service Invocations / DTOs (Domain Execution)</text>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 3: APPLICATION & BUSINESS LOGIC -->
+  <!-- ======================================================================= -->
+  <g id="tier-3">
+    <rect x="30" y="385" width="1680" height="170" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+    <line x1="225" y1="385" x2="225" y2="555" stroke="#000000" stroke-width="1.5"/>
+    <line x1="1275" y1="385" x2="1275" y2="555" stroke="#000000" stroke-width="1.5"/>
+
+    <!-- Left Column -->
+    <text x="127" y="445" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" text-anchor="middle">Tier 3:</text>
+    <text x="127" y="468" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Application</text>
+    <text x="127" y="490" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Logic</text>
+    <text x="127" y="512" font-family="'Times New Roman', Times, serif" font-size="13" font-style="italic" text-anchor="middle">(Backend)</text>
+
+    <!-- Center Column -->
+    <rect x="245" y="395" width="1010" height="28" fill="#F8FAFC" stroke="#000000" stroke-width="1.2"/>
+    <text x="750" y="414" font-family="'Times New Roman', Times, serif" font-size="12.5" font-weight="bold" text-anchor="middle">Spring Boot Core Application Services &amp; Domain Business Logic</text>
+
+    <!-- Box 1: Package Lifecycle Service -->
+    <rect x="245" y="431" width="326" height="108" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="408" y="449" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Package Lifecycle Service</text>
+    <text x="408" y="463" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">PharmaGuardChaincodeService</text>
+    <line x1="255" y1="469" x2="561" y2="469" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="255" y="483" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; createPackage: Ledger initialization (REGISTERED)</text>
+    <text x="255" y="497" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; transferPackage: Validates claimed currentOwner</text>
+    <text x="255" y="511" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; updatePackageState: State machine progression</text>
+    <text x="255" y="525" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; queryPackage &amp; verifyPackage Fabric Gateway calls</text>
+
+    <!-- Box 2: Scan Anomaly Engine -->
+    <rect x="587" y="431" width="326" height="108" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="750" y="449" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Scan Anomaly Engine</text>
+    <text x="750" y="463" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">ScanAnomalyService</text>
+    <line x1="597" y1="469" x2="903" y2="469" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="597" y="483" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Priority 1: RECALL_OR_EXPIRY recall &amp; expiry check</text>
+    <text x="597" y="497" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Priority 2: SOLD_RESCAN post-sale reverification</text>
+    <text x="597" y="511" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Priority 3: PROVENANCE_CONFLICT discrepancy check</text>
+    <text x="597" y="525" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Priority 4: REPEAT_SCAN (&ge;2 consumers in 24 hrs)</text>
+
+    <!-- Box 3: Complaint & Governance -->
+    <rect x="929" y="431" width="326" height="108" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="1092" y="449" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Complaint &amp; Governance</text>
+    <text x="1092" y="463" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">ConsumerReportService &amp; UserAdminService</text>
+    <line x1="939" y1="469" x2="1245" y2="469" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="939" y="483" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Photo magic-byte inspection (JPEG/PNG &le;5 MB)</text>
+    <text x="939" y="497" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Frozen verifyPackage on-chain snapshot capture</text>
+    <text x="939" y="511" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Admin adjudication (RESOLVED / REJECTED)</text>
+    <text x="939" y="525" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Authority dossier escalation &amp; immutable notes</text>
+
+    <!-- Right Column -->
+    <text x="1293" y="415" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Core domain services orchestrating business and ledger logic</text>
+    <text x="1293" y="442" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Spring Boot mediates all access to PostgreSQL and Fabric network</text>
+    <text x="1293" y="469" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Real-time 4-tier scan anomaly heuristic evaluation engine</text>
+    <text x="1293" y="496" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Captures immutable on-chain snapshots upon complaint filing</text>
+    <text x="1293" y="523" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Enforces strict separation: Authority inspects but cannot adjudicate</text>
+  </g>
+
+  <!-- Gap 3 Connectors (Mediated Data Boundaries) -->
+  <line x1="532" y1="558" x2="532" y2="582" stroke="#000000" stroke-width="1.6" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <text x="545" y="574" font-family="'Times New Roman', Times, serif" font-size="10.5" font-weight="bold" fill="#000000">Spring Data JPA / SQL Queries (Off-Chain State)</text>
+
+  <line x1="1047" y1="558" x2="1047" y2="582" stroke="#000000" stroke-width="1.6" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <text x="1060" y="574" font-family="'Times New Roman', Times, serif" font-size="10.5" font-weight="bold" fill="#000000">Multipart Evidence Streaming (File Storage)</text>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 4: DATA & STORAGE LAYER (OFF-CHAIN) -->
+  <!-- ======================================================================= -->
+  <g id="tier-4">
+    <rect x="30" y="585" width="1680" height="170" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+    <line x1="225" y1="585" x2="225" y2="755" stroke="#000000" stroke-width="1.5"/>
+    <line x1="1275" y1="585" x2="1275" y2="755" stroke="#000000" stroke-width="1.5"/>
+
+    <!-- Left Column -->
+    <text x="127" y="650" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" text-anchor="middle">Tier 4:</text>
+    <text x="127" y="673" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Data &amp;</text>
+    <text x="127" y="696" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Storage</text>
+    <text x="127" y="718" font-family="'Times New Roman', Times, serif" font-size="13" font-style="italic" text-anchor="middle">(Off-Chain)</text>
+
+    <!-- Center Column Component 1: PostgreSQL Database -->
+    <rect x="245" y="600" width="575" height="140" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="532" y="618" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">PostgreSQL Relational Database (Spring Data JPA / Hibernate)</text>
+    <text x="532" y="632" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">Off-Chain Application, User &amp; Audit Records (6 Core Tables)</text>
+    <line x1="255" y1="638" x2="810" y2="638" stroke="#CBD5E1" stroke-width="1"/>
+
+    <!-- 2-Column Table Breakdown -->
+    <text x="255" y="655" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; users (Credentials, Role, AccountType, Enabled)</text>
+    <text x="255" y="671" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; organizations (OrgType, ApprovalStatus, Owner)</text>
+    <text x="255" y="687" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; otp_codes (CodeHash, Purpose, Expiry, Attempts)</text>
+
+    <text x="540" y="655" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; consumer_scan_history (Scans, AnomalyFlags, Reasons)</text>
+    <text x="540" y="671" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; consumer_reports (Complaints, Snapshots, Status, Notes)</text>
+    <text x="540" y="687" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; manufacturer_packages (Catalog Mirror, LastKnownState)</text>
+
+    <line x1="255" y1="701" x2="810" y2="701" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="532" y="719" font-family="'Times New Roman', Times, serif" font-size="9" font-style="italic" fill="#475569" text-anchor="middle">Transactional ACID guarantees &bull; Indexed packageId and consumerEmail for sub-second query performance</text>
+
+    <!-- Component 2: Local Secure Evidence Storage -->
+    <rect x="840" y="600" width="415" height="140" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="1047" y="618" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Local Secure Evidence Storage (Upload Directory)</text>
+    <text x="1047" y="632" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">Validated Photographic Tamper Evidence (FileStorageConfig)</text>
+    <line x1="850" y1="638" x2="1245" y2="638" stroke="#CBD5E1" stroke-width="1"/>
+
+    <text x="850" y="655" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Binary file storage with server-side random UUID filenames</text>
+    <text x="850" y="673" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Magic-byte validation: JPEG (FF D8 FF) &bull; PNG (89 50 4E 47)</text>
+    <text x="850" y="691" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Path traversal prevention &amp; strict 5 MB file size ceiling</text>
+    <text x="850" y="709" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Secure image streaming to Admin console via PathResource API</text>
+
+    <!-- Bi-directional Arrow between PostgreSQL and Evidence Storage -->
+    <line x1="822" y1="670" x2="838" y2="670" stroke="#000000" stroke-width="1.4" marker-start="url(#arrow-left)" marker-end="url(#arrow-right)"/>
+
+    <!-- Right Column -->
+    <text x="1293" y="615" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; PostgreSQL stores application-level structured data across 6 tables</text>
+    <text x="1293" y="642" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Indexed scan history powers 24-hr repeat-scan heuristic checks</text>
+    <text x="1293" y="669" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Stores complaint records with frozen ledger verification snapshots</text>
+    <text x="1293" y="696" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Tracks organization approval status (PENDING / APPROVED / REJECTED)</text>
+    <text x="1293" y="723" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Dedicated filesystem storage for verified photographic proof</text>
+  </g>
+
+  <!-- Gap 4 Connector -->
+  <line x1="750" y1="758" x2="750" y2="782" stroke="#000000" stroke-width="1.6" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <text x="765" y="774" font-family="'Times New Roman', Times, serif" font-size="11" font-weight="bold" fill="#000000">Fabric Gateway Java SDK (gRPC over mTLS &bull; Transaction Endorsement &amp; Invocations)</text>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 5: DISTRIBUTED LEDGER (PERMISSIONED BLOCKCHAIN) -->
+  <!-- ======================================================================= -->
+  <g id="tier-5">
+    <rect x="30" y="785" width="1680" height="170" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+    <line x1="225" y1="785" x2="225" y2="955" stroke="#000000" stroke-width="1.5"/>
+    <line x1="1275" y1="785" x2="1275" y2="955" stroke="#000000" stroke-width="1.5"/>
+
+    <!-- Left Column -->
+    <text x="127" y="845" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" text-anchor="middle">Tier 5:</text>
+    <text x="127" y="868" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Distributed</text>
+    <text x="127" y="890" font-family="'Times New Roman', Times, serif" font-size="15" font-weight="bold" text-anchor="middle">Ledger</text>
+    <text x="127" y="912" font-family="'Times New Roman', Times, serif" font-size="13" font-style="italic" text-anchor="middle">(Blockchain)</text>
+
+    <!-- Center Column -->
+    <rect x="245" y="795" width="1010" height="28" fill="#F8FAFC" stroke="#000000" stroke-width="1.2"/>
+    <text x="750" y="814" font-family="'Times New Roman', Times, serif" font-size="12.5" font-weight="bold" text-anchor="middle">Hyperledger Fabric 2.5 Enterprise Permissioned Blockchain Network</text>
+
+    <!-- Box 1: Fabric Gateway Java Client -->
+    <rect x="245" y="831" width="326" height="108" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="408" y="849" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">Fabric Gateway Java Client</text>
+    <text x="408" y="863" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">org.hyperledger.fabric.client.Gateway</text>
+    <line x1="255" y1="869" x2="561" y2="869" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="255" y="883" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; gRPC channel connection over mutual TLS (mTLS)</text>
+    <text x="255" y="897" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; X.509 client certificate identity &amp; proposal signing</text>
+    <text x="255" y="911" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; submitTransaction: Orderer consensus &amp; commit wait</text>
+    <text x="255" y="925" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; evaluateTransaction: Peer-level read-only queries</text>
+
+    <!-- Box 2: PharmaGuardContract.java -->
+    <rect x="587" y="831" width="326" height="108" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="750" y="849" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">PharmaGuardContract.java</text>
+    <text x="750" y="863" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">Smart Contract (Java Chaincode)</text>
+    <line x1="597" y1="869" x2="903" y2="869" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="597" y="883" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; createPackage: State set to REGISTERED on ledger</text>
+    <text x="597" y="897" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; transferPackage: Validates claimed current owner</text>
+    <text x="597" y="911" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; updatePackageState: ALLOWED_TRANSITIONS graph</text>
+    <text x="597" y="925" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; verifyPackage: Provenance, recall &amp; dynamic expiry</text>
+
+    <!-- Box 3: On-Chain Package Asset Ledger -->
+    <rect x="929" y="831" width="326" height="108" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+    <text x="1092" y="849" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" text-anchor="middle">On-Chain Package Asset Ledger</text>
+    <text x="1092" y="863" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">World State Key-Value Store &amp; Raft Consensus</text>
+    <line x1="939" y1="869" x2="1245" y2="869" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="939" y="883" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Package Asset: packageId, productId, batchId, owner</text>
+    <text x="939" y="897" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; States: MANUFACTURED...AVAILABLE, SOLD, RETURNED</text>
+    <text x="939" y="911" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Terminal States: RECALLED, EXPIRED, BLOCKED</text>
+    <text x="939" y="925" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" fill="#1E293B">&bull; Deterministic ctx.getStub().getTxTimestamp()</text>
+
+    <!-- Right Column -->
+    <text x="1293" y="815" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Hyperledger Fabric 2.5 enterprise permissioned distributed ledger</text>
+    <text x="1293" y="842" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Crash fault-tolerant (CFT) Raft consensus ordering service</text>
+    <text x="1293" y="869" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Java smart contract enforcing strict supply-chain state transitions</text>
+    <text x="1293" y="896" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Immutable provenance audit trail and asset ownership history</text>
+    <text x="1293" y="923" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#000000">&bull; Dynamic expiry evaluation using block transaction timestamps</text>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- ARCHITECTURAL BOUNDARY & ACADEMIC NOTES -->
+  <!-- ======================================================================= -->
+  <rect x="30" y="970" width="1680" height="34" fill="#F8FAFC" stroke="#000000" stroke-width="1.2"/>
+  <text x="870" y="986" font-family="'Times New Roman', Times, serif" font-size="10.5" font-weight="bold" text-anchor="middle">DATA BOUNDARY: Spring Boot (Tier 3) mediates all ledger transactions and off-chain persistence. Critical provenance records reside on Hyperledger Fabric; application records reside in PostgreSQL.</text>
+  <text x="870" y="999" font-family="'Times New Roman', Times, serif" font-size="9.5" font-style="italic" fill="#4B5563" text-anchor="middle">Digital verification confirms cryptographic ledger identity and provenance; does not constitute chemical or physical testing of medicine contents.</text>
+  </g>
+
+  <!-- Standardized Architecture Footer -->
+  <line x1="40" y1="1150" x2="1760" y2="1150" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="900" y="1167" font-size="11" fill="#64748B" text-anchor="middle">PharmaGuard Architecture Specification &bull; Spring Boot 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode &bull; Role-Based Access Control</text>
+</svg>

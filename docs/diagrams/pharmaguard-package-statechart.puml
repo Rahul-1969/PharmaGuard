@@ -1,0 +1,66 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam roundCorner 10
+
+[*] --> REGISTERED : createPackage()\n[Manufacturer]
+
+state "REGISTERED\n<size:10>Package metadata & digital identity created</size>" as REGISTERED #F0FDF4
+state "MANUFACTURED\n<size:10>Physical batch manufactured & sealed</size>" as MANUFACTURED #F0FDF4
+state "DISPATCHED\n<size:10>Released to freight / distributor</size>" as DISPATCHED #EFF6FF
+state "RECEIVED\n<size:10>Accepted by distributor or pharmacy</size>" as RECEIVED #EFF6FF
+state "AVAILABLE\n<size:10>In stock at retail pharmacy for sale</size>" as AVAILABLE #EFF6FF
+state "SOLD\n<size:10>Dispensed to patient / consumer</size>" as SOLD #F1F5F9
+state "RETURNED\n<size:10>Returned by customer to pharmacy</size>" as RETURNED #FEF3C7
+
+state TerminalStates {
+    state "RECALLED\n<size:10>Supply-Chain Recall • Immediate alert</size>\n<size:9><b>[INTENDED RESPONSIBILITY] Manufacturer Batch Recall / Admin</b></size>\n<size:9>[API] hasAnyRole(5 supply-chain roles) • [SM] Universal entry</size>\n<size:9>*Regulatory authority reviews off-chain; does not mutate ledger</size>" as RECALLED #FEE2E2
+    state "EXPIRED (Explicit On-Chain State)\n<size:10>Explicit lifecycle transition past expiry date</size>\n<size:9><b>[INTENDED RESPONSIBILITY] Custodians (Pharmacy/Distributor) & Admin</b></size>\n<size:9>[API] hasAnyRole(5 supply-chain roles) • [SM] Universal entry</size>\n<size:9>*Distinction: verifyPackage() detects expiry dynamically without mutating ledger</size>" as EXPIRED #FEE2E2
+    state "BLOCKED\n<size:10>Authorized administrative quarantine following formal investigation</size>\n<size:9><b>[INTENDED RESPONSIBILITY] System Administrator (Quarantine)</b></size>\n<size:9>[API] hasAnyRole(5 supply-chain roles) • [SM] Universal entry</size>\n<size:9>*Consumer complaints & scan anomalies do NOT automatically block</size>" as BLOCKED #FEE2E2
+}
+
+REGISTERED --> MANUFACTURED : updatePackageState("MANUFACTURED")
+MANUFACTURED --> DISPATCHED : updatePackageState("DISPATCHED")
+DISPATCHED --> RECEIVED : updatePackageState("RECEIVED")
+RECEIVED --> AVAILABLE : updatePackageState("AVAILABLE")
+AVAILABLE --> SOLD : updatePackageState("SOLD")
+SOLD --> RETURNED : updatePackageState("RETURNED")
+RETURNED --> AVAILABLE : updatePackageState("AVAILABLE") [Restock]
+
+' Universal transition: Any active non-terminal state can transition to Terminal States (including RETURNED)
+REGISTERED --> TerminalStates : updatePackageState("RECALLED"|"EXPIRED"|"BLOCKED")
+MANUFACTURED --> TerminalStates : updatePackageState()
+DISPATCHED --> TerminalStates : updatePackageState()
+RECEIVED --> TerminalStates : updatePackageState()
+AVAILABLE --> TerminalStates : updatePackageState()
+SOLD --> TerminalStates : updatePackageState()
+RETURNED --> TerminalStates : updatePackageState()
+
+RECALLED --> [*]
+EXPIRED --> [*]
+BLOCKED --> [*]
+
+note "CUSTODIAL OWNERSHIP TRANSFER (Non-State-Mutating Operation)\ntransferPackage(packageId, expectedOwner, newOwner)\n• [STATE-MACHINE RULE] Validates supplied expectedCurrentOwner == ledger currentOwner; preserves currentState (L83)\n• [OWNERSHIP BINDING] Caller organization is NOT independently verified against the package's ledger currentOwner\n• [API & SERVICE GATES] @PreAuthorize hasAnyRole(5 supply-chain roles) • Caller org must be approved in PostgreSQL\n• [INTENDED OPERATIONAL RESPONSIBILITY] B2B custody handoffs across active states (MANUFACTURED, DISPATCHED, RECEIVED, AVAILABLE)" as CustodyNote
+CustodyNote .. MANUFACTURED
+CustodyNote .. DISPATCHED
+CustodyNote .. RECEIVED
+CustodyNote .. AVAILABLE
+
+note bottom of TerminalStates
+  PERMANENT TERMINAL STATES (ALLOWED_TRANSITIONS = Set.of()):
+  Rejects all outbound transitions once entered.
+  
+  DYNAMIC EXPIRY DETECTION (No Ledger Mutation):
+  Peers evaluate expiry dynamically in verifyPackage() comparing expiryDate
+  against ctx.getStub().getTxTimestamp() without mutating ledger currentState;
+  updatePackageState("EXPIRED") is an explicit on-chain operator transition.
+
+  SCAN-ANOMALY HEURISTICS (PostgreSQL):
+  • SOLD_RESCAN: Warning when package currentState == SOLD or RETURNED.
+  • REPEAT_SCAN: Warning when the same package is scanned by at least two distinct consumer accounts within 24 hours.
+  • RECALL_OR_EXPIRY: Warning when currentState is RECALLED, EXPIRED or BLOCKED, or verification reports recall/expiry.
+  • Evaluated prior to scan-history persistence; does NOT mutate blockchain ledger.
+end note
+
+footer PharmaGuard Architecture Specification • Spring Boot 3.3.3 / 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode • Role-Based Access Control
+@enduml

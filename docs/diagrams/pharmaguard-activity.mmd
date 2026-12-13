@@ -1,0 +1,54 @@
+flowchart TD
+    Start([Start]) --> OpType{Operation Type?}
+
+    %% Supply Chain Branch
+    OpType -->|Supply Chain| AuthCheck[Authenticate Supply-Chain User & Organization<br/>Validate JWT, Role & Approved Org Status]
+    AuthCheck --> RoleValid{Org Approved?}
+    RoleValid -->|No| Denied[Access Denied<br/>Unapproved Organization Status] --> EndDenied([End])
+    RoleValid -->|Yes: Approved| ActionType{Operation?}
+
+    ActionType -->|Manufacturer: Create Package| RegPkg[Input Batch & Drug Details<br/>packageId, productId, expiryDate]
+    RegPkg --> FabricCreate[Invoke Fabric createPackage<br/>State = REGISTERED on ledger<br/>Metadata mirrored in PostgreSQL]
+    FabricCreate --> GenQR[Generate Package QR Code<br/>Client QRCodeSVG • Serialized identity & link] --> EndReg([End])
+
+    ActionType -->|Approved Custodian: Transfer / Update State| TransPkg[Physical Transit & Custody Handover<br/>Off-chain logistics • Verify claimed owner]
+    TransPkg --> FabricTrans[Invoke Fabric transferPackage<br/>Validates expectedCurrentOwner<br/>Mutates currentOwner on Fabric]
+    FabricTrans --> StateUpdate[Invoke Fabric updatePackageState<br/>MANUFACTURED -> DISPATCHED -> RECEIVED -> AVAILABLE]
+    StateUpdate --> EndTrans([End])
+
+    %% Verification Branch
+    OpType -->|Verification| ScanQR[User Scans Package QR Code<br/>Mobile / Web]
+    ScanQR --> IsConsumer{User Authenticated?}
+
+    IsConsumer -->|Yes: ROLE_CONSUMER| ConVer[GET /api/consumer/verify<br/>Fabric verifyPackage + queryPackage<br/>PostgreSQL History & Anomaly Evaluation<br/>scanHistoryRepository.save]
+    IsConsumer -->|Unauthorized Role| AuthDenied[Access Denied<br/>Unauthorized Role @PreAuthorize] --> EndAuthDenied([End])
+    IsConsumer -->|No: Anonymous Public| PubVer[GET /api/public/verify<br/>Fabric verifyPackage Public<br/>No Anomaly Heuristics • Zero DB Read/Write]
+
+    ConVer --> PkgExists{Package On Ledger?}
+    PubVer --> PkgExists
+
+    PkgExists -->|No: 404 Not Found| NotFound[Package Not Found 404<br/>Unregistered / Missing on Fabric ledger] --> EndNotFound([End])
+    PkgExists -->|Yes: Exists| VerResult{Authentic & Clear?}
+
+    VerResult -->|Yes: Clear| BadgeValid[Display Authentic Badge<br/>Safe for consumption • Identity valid] --> EndValid([End])
+    VerResult -->|No: Warning / Anomaly| BadgeWarn[Display Verification Warning / Risk Flags<br/>• On-Chain Flags: Recall, dynamic expiry & lifecycle state<br/>• Consumer Anomalies: SOLD_RESCAN, REPEAT_SCAN, RECALL_OR_EXPIRY<br/>PROVENANCE_CONFLICT is not normally evaluated in current consumer verification paths because verifyingParty is omitted.<br/>Note: Digital scan does not verify chemical authenticity]
+
+    BadgeWarn --> FileReport{Submit Report? Optional}
+    FileReport -->|No| EndNoReport([End])
+    FileReport -->|Yes: File Report| SubReport[Receive Complaint Submission<br/>POST /api/public/reports - Package ID, reason, description & photo evidence]
+
+    SubReport --> PkgFabExists{Package on Fabric?}
+    PkgFabExists -->|No: 404 Not Found| RepNotFound[Package Not Found 404<br/>Complaint Rejected • Unpersisted] --> EndRepNotFound([End])
+    PkgFabExists -->|Yes: Validated| PersistReport[Capture Snapshot & Persist Complaint<br/>Captures on-chain snapshot • Status = SUBMITTED<br/>ConsumerReport saved in PostgreSQL]
+
+    PersistReport -.-> MfgObs[Manufacturer Visibility Read-Only<br/>GET /api/manufacturer/reports<br/>Passive fleet inspection • Non-adjudicating]
+
+    PersistReport --> AdminReview[Admin Reviews Complaint & Evidence<br/>Inspect photo evidence, description & verification snapshot]
+
+    AdminReview --> AdminDecision{Admin Decision?}
+    AdminDecision -->|RESOLVED| ResolveReport[Status = RESOLVED] --> EndAdmin1([End])
+    AdminDecision -->|REJECTED| RejectReport[Status = REJECTED] --> EndAdmin2([End])
+    AdminDecision -->|ESCALATED_TO_AUTHORITY| EscalateReport[Status = ESCALATED_TO_AUTHORITY]
+
+    EscalateReport --> AuthReview[Regulatory Authority Reviews Escalated Complaint<br/>GET /api/authority/reports]
+    AuthReview --> AuthNotes[Authority Adds Investigation Notes<br/>PATCH /api/authority/reports/id/notes<br/>*Authority inspection notes do not modify complaint status] --> EndAuth([End])

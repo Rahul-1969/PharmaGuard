@@ -1,0 +1,66 @@
+graph LR
+    subgraph Actors
+        M["Manufacturer<br/>(ROLE_MANUFACTURER)"]
+        SC["Supply Custodian<br/>(Distributor / Wholesaler / Pharmacy)"]
+        PUB["Public User<br/>(ANONYMOUS)"]
+        C["Consumer<br/>(ROLE_CONSUMER)"]
+        A["Administrator<br/>(ROLE_ADMIN)"]
+        RA["Regulatory Authority<br/>(ROLE_AUTHORITY)"]
+    end
+
+    %% Actor Generalization: Consumer inherits Public User
+    C --|> PUB
+
+    subgraph PharmaGuard_System ["PharmaGuard System Boundary"]
+        subgraph Supply_Chain ["1. Supply Chain & Package Lifecycle Subsystem"]
+            UC_REG["Register Medicine Package<br/>(createPackage • Fabric Chaincode)"]
+            UC_QR["Generate Cryptographic ID and QR<br/>(Client QRCodeSVG & deep-link)"]
+            UC_TRF["Record Authorized Transfer<br/>(POST /api/chaincode/test-transfer/{id})"]
+            UC_ST["Update Package State<br/>(POST /api/chaincode/test-update/{id})"]
+            UC_MFG_DASH["View Package Details<br/>(GET /api/manufacturer/packages/{id})"]
+            UC_MFG_REP["View Assigned Complaints (Read-Only)<br/>(GET /api/manufacturer/reports)"]
+        end
+
+        subgraph Verification_Subsystem ["2. Public & Consumer Verification Subsystem"]
+            UC_PUB_VER["Anonymous QR Verification<br/>(GET /api/public/verify/{id})"]
+            UC_CON_VER["Consumer Verification with Dynamic Anomaly Warnings<br/>(GET /api/consumer/verify/{id})"]
+            UC_SCAN_HIST["View Personal Scan History<br/>(GET /api/consumer/scan-history)"]
+            UC_SUBMIT_REP["Submit Tamper / Counterfeit Complaint<br/>(POST /api/public/reports)"]
+        end
+
+        subgraph Administration_Subsystem ["3. Governance, Admin & Regulatory Oversight"]
+            UC_ADM_USERS["Manage Users & Account Status<br/>(GET /api/admin/users, PATCH status)"]
+            UC_ADM_ORGS["Approve / Reject / Suspend Orgs<br/>(POST /api/admin/organizations/{id}/*)"]
+            UC_ADM_AUTH["Provision Authority Accounts<br/>(POST /api/admin/authority)"]
+            UC_ADM_REPS["Review Complaints & Adjudicate Status<br/>(RESOLVED, REJECTED)"]
+            UC_ADM_ESC["Escalate Complaint to Authority<br/>(Status → ESCALATED_TO_AUTHORITY)"]
+            UC_ADM_AUDIT["Audit Provenance & Ledger Consistency"]
+            UC_RA_REVIEW["Review Escalated Cases<br/>(GET /api/authority/reports)"]
+            UC_RA_NOTES["Add Regulatory Notes<br/>(PATCH /api/authority/reports/{id}/notes)"]
+        end
+    end
+
+    M --- UC_REG
+    M --- UC_QR
+    M --- UC_MFG_REP
+    M --- UC_MFG_DASH
+
+    SC --- UC_TRF
+    SC --- UC_ST
+
+    PUB --- UC_PUB_VER
+    PUB --- UC_SUBMIT_REP
+
+    C --- UC_CON_VER
+    C --- UC_SUBMIT_REP
+    C --- UC_SCAN_HIST
+
+    A --- UC_ADM_USERS
+    A --- UC_ADM_ORGS
+    A --- UC_ADM_AUTH
+    A --- UC_ADM_REPS
+    A --- UC_ADM_ESC
+    A --- UC_ADM_AUDIT
+
+    RA --- UC_RA_REVIEW
+    RA --- UC_RA_NOTES

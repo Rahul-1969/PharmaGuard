@@ -1,0 +1,78 @@
+sequenceDiagram
+    autonumber
+    actor C as Consumer / Public
+    participant UI as React UI
+    participant API as Spring Boot API
+    participant Fabric as Hyperledger Fabric
+    participant DB as PostgreSQL
+
+    C->>UI: 1. scanQR(packageId)
+    activate UI
+    alt [Public / Anonymous]
+        UI->>API: 2a. GET /api/public/verify/{packageId}
+        deactivate UI
+        activate API
+        API->>Fabric: 3a. verifyPackage(packageId, verifyingParty="")
+        activate Fabric
+        Fabric-->>API: 4a. Return: Verification Result JSON {provenanceStatus: NOT_CHECKED}
+        deactivate Fabric
+        API-->>UI: 5a. 200 OK: Raw On-Chain Verdict (No Anomaly / No DB Write)
+        deactivate API
+        activate UI
+        UI-->>C: 6a. Render public verification badge
+        deactivate UI
+    else [Authenticated Consumer]
+        activate UI
+        UI->>API: 2b. GET /api/consumer/verify/{packageId}
+        deactivate UI
+        activate API
+        API->>Fabric: 3b. verifyPackage(packageId, verifyingParty="")
+        activate Fabric
+        Fabric-->>API: 4b. Return: Verification Result JSON {provenanceStatus: NOT_CHECKED}
+        deactivate Fabric
+        API->>Fabric: 5b. queryPackage(packageId)
+        activate Fabric
+        Fabric-->>API: 6b. Return: Package State JSON {currentState, batchId, expiryDate}
+        deactivate Fabric
+        API->>DB: 7b. findByPackageIdOrderByScannedAtDesc(packageId)
+        activate DB
+        DB-->>API: 8b. Return: List<ConsumerScanHistory> previous scan records
+        deactivate DB
+        Note over API: Evaluate Anomaly Heuristics<br/>(SOLD_RESCAN, REPEAT_SCAN, RECALL_OR_EXPIRY)
+        API->>DB: 10b. scanHistoryRepository.save(history)
+        activate DB
+        DB-->>API: 11b. Return: ConsumerScanHistory Saved
+        deactivate DB
+        API-->>UI: 12b. 200 OK: Enriched Verification Response
+        deactivate API
+        activate UI
+        UI-->>C: 13b. Render trust badges or warning banner
+        deactivate UI
+    end
+
+    opt [Consumer Suspects Tamper / Fraud]
+        activate C
+        C->>UI: C1. submitComplaint(packageId, reason, description, photo)
+        activate UI
+        UI->>API: C2. POST /api/public/reports (multipart)
+        deactivate UI
+        activate API
+        API->>Fabric: C3. queryPackage(packageId)
+        activate Fabric
+        Fabric-->>API: C4. Return: Package State Verified (exists on ledger)
+        deactivate Fabric
+        API->>Fabric: C5. verifyPackage(packageId, "CONSUMER")
+        activate Fabric
+        Fabric-->>API: C6. Return: Verification Snapshot JSON (provenanceStatus returned)
+        deactivate Fabric
+        API->>DB: C7. consumerReportRepository.save(report SUBMITTED)
+        activate DB
+        DB-->>API: C8. Return: ConsumerReport Persisted (ID & trackingId)
+        deactivate DB
+        API-->>UI: C9. 201 Created: ReportResponse
+        deactivate API
+        activate UI
+        UI-->>C: C10. Display submission confirmation & tracking ID
+        deactivate UI
+        deactivate C
+    end

@@ -1,0 +1,86 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam roundCorner 10
+
+start
+
+if (Operation Type?) then (Supply Chain)
+    :Authenticate User & Verify Approved Organization\nValidate JWT, Account Role & Approved Organization Status;
+    if (Org Approved?) then (yes)
+        if (Operation?) then (Manufacturer: Create Package)
+            :Input Batch & Drug Details\n(packageId, productId, expiryDate);
+            :Invoke Fabric createPackage\n(State set to REGISTERED on ledger • Metadata mirrored in PostgreSQL);
+            :Generate Package QR Code\n(Client QRCodeSVG • Serialized identity & link);
+            stop
+        else (Approved Custodian: Transfer / Update State)
+            :Physical Transit & Custody Handover\n(Off-chain logistics • Verify claimed owner);
+            :Invoke transferPackage()\n(Validates expectedCurrentOwner • Mutates currentOwner on Fabric);
+            :Invoke updatePackageState()\n(MANUFACTURED -> DISPATCHED -> RECEIVED -> AVAILABLE);
+            stop
+        endif
+    else (no)
+        #FEE2E2:Access Denied\n[Unapproved Organization Status];
+        stop
+    endif
+
+else (Consumer / Public Verification)
+    :User Scans Package QR Code (Mobile / Web);
+    if (User Authenticated?) then (yes [ROLE_CONSUMER])
+        :GET /api/consumer/verify/{packageId}\nFabric verifyPackage + queryPackage;
+        :Query PostgreSQL Scan History\nscanHistoryRepository.findByPackageIdOrderByScannedAtDesc();
+        :Evaluate Anomaly Heuristics\n(SOLD_RESCAN, REPEAT_SCAN, RECALL_OR_EXPIRY);
+        :Save scan event in PostgreSQL\nscanHistoryRepository.save(ConsumerScanHistory);
+        :Return enriched verification verdict;
+    elseif (unauthorized [Wrong Role]) then (unauthorized)
+        #FEE2E2:Access Denied\n[@PreAuthorize("hasRole('CONSUMER')")];
+        stop
+    else (no [Anonymous Public])
+        :GET /api/public/verify/{packageId}\nFabric verifyPackage (Public);\nNo Anomaly Evaluation • Zero DB Write;
+        :Return raw on-chain verification verdict;
+    endif
+
+    if (Package On Ledger?) then (no [404 Not Found])
+        #FEE2E2:Display Package Not Found (404)\nUnregistered / Missing on Fabric ledger;
+        stop
+    else (yes [Exists])
+        if (Authentic & Clear?) then (yes [Clear])
+            #ECFDF5:Display Authentic Trust Badge\nSafe for consumption • Digital identity, provenance & lifecycle valid;
+            stop
+        else (no [Warning / Anomaly])
+            #FEF2F2:Display Verification Warning / Risk Flags\n• On-Chain Flags: Recall status, dynamic expiry check & lifecycle state\n• Consumer Scan Anomalies: SOLD_RESCAN | REPEAT_SCAN | RECALL_OR_EXPIRY\n----\nPROVENANCE_CONFLICT is not normally evaluated in current consumer verification paths because verifyingParty is omitted.\nNote: Digital QR scan alone does not verify physical chemical authenticity;
+            if (Submit Report? [Optional - Anytime]) then (yes [File Report])
+                :Receive Complaint Submission\nPOST /api/public/reports - Package ID, reason, description & photo evidence;
+                if (Package on Fabric?) then (no [404 Not Found])
+                    #FEE2E2:Package Not Found (404)\nComplaint Rejected • Unpersisted;
+                    stop
+                else (yes [Validated])
+                    :Capture Snapshot & Persist Complaint\n(Captures on-chain snapshot • Status = ReportStatus.SUBMITTED)\n(ConsumerReport saved in PostgreSQL • Generates Case Tracking ID);
+                    fork
+                        #F0FDF4:Manufacturer Complaint Visibility (Read-Only)\nGET /api/manufacturer/reports\nPassive fleet inspection (Non-adjudicating);
+                        detach
+                    fork again
+                        :Admin Reviews Complaint & Evidence\nInspect photo evidence, description & verification snapshot;
+                        if (Admin Decision?) then (RESOLVED)
+                            #ECFDF5:Update Status: RESOLVED;
+                            stop
+                        elseif (REJECTED) then (REJECTED)
+                            #F1F5F9:Update Status: REJECTED;
+                            stop
+                        else (ESCALATED_TO_AUTHORITY)
+                            #FFFBEB:Update Status: ESCALATED_TO_AUTHORITY;
+                            :Regulatory Authority Reviews Escalated Complaint\nGET /api/authority/reports (Dossier Review);
+                            :Authority Adds Investigation Notes\nPATCH /api/authority/reports/{id}/notes\n(*Authority inspection notes do not modify complaint status);
+                            stop
+                        endif
+                    end fork
+                endif
+            else (no)
+                stop
+            endif
+        endif
+    endif
+endif
+
+footer PharmaGuard Architecture Specification • Spring Boot 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode • Role-Based Access Control
+@enduml

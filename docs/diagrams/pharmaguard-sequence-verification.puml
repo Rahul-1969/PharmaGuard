@@ -1,0 +1,87 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+
+actor "Consumer / Public" as C
+participant "React UI" as UI
+participant "Spring Boot API" as API
+participant "Hyperledger Fabric\n(PharmaGuardContract)" as Fabric
+database "PostgreSQL" as DB
+
+C -> UI: 1. scanQR(packageId)
+activate UI
+
+alt [Public / Anonymous]
+    UI -> API: 2a. GET /api/public/verify/{packageId}
+    deactivate UI
+    activate API
+    API -> Fabric: 3a. verifyPackage(packageId, verifyingParty="")
+    activate Fabric
+    Fabric --> API: 4a. Return: Verification Result JSON {recordedOwner, provenanceStatus: NOT_CHECKED, expiryStatus}
+    deactivate Fabric
+    API --> UI: 5a. 200 OK: Raw Verification Verdict JSON (No Anomaly / No DB Write)
+    deactivate API
+    activate UI
+    UI --> C: 6a. Render Public Trust Badge / Alert
+    deactivate UI
+
+else [Authenticated Consumer]
+    activate UI
+    UI -> API: 2b. GET /api/consumer/verify/{packageId} (Bearer JWT)
+    deactivate UI
+    activate API
+    API -> Fabric: 3b. verifyPackage(packageId, verifyingParty="") [verifyingParty empty -> provenanceStatus: NOT_CHECKED]
+    activate Fabric
+    Fabric --> API: 4b. Return: Verification Result JSON {recordedOwner, provenanceStatus: NOT_CHECKED, expiryStatus}
+    deactivate Fabric
+    API -> Fabric: 5b. queryPackage(packageId)
+    activate Fabric
+    Fabric --> API: 6b. Return: Package Ledger State JSON (currentState, batchId, expiryDate)
+    deactivate Fabric
+    API -> DB: 7b. findByPackageIdOrderByScannedAtDesc(packageId)
+    activate DB
+    DB --> API: 8b. Return: List<ConsumerScanHistory> (previous scan logs)
+    deactivate DB
+    API -> API: 9b. evaluateAnomaly(): SOLD_RESCAN | REPEAT_SCAN | RECALL_OR_EXPIRY
+    activate API #E0E7FF
+    deactivate API
+    API -> DB: 10b. scanHistoryRepository.save(ConsumerScanHistory) [Persist event]
+    activate DB
+    DB --> API: 11b. Return: ConsumerScanHistory Saved
+    deactivate DB
+    API --> UI: 12b. 200 OK: Enriched Verification JSON {isAuthentic, expiryStatus, recallStatus, anomalyFlag, anomalyReason}
+    deactivate API
+    activate UI
+    UI --> C: 13b. Render Trust Badges & Anomaly Warning Banners
+    deactivate UI
+end
+
+opt [Consumer Suspects Tamper / Fraud] Consumer / Public Submits Tamper or Counterfeit Complaint (Can submit anytime)
+    activate C
+    C -> UI: C1. submitComplaint(packageId, reason, description, photo)
+    activate UI
+    UI -> API: C2. POST /api/public/reports (multipart/form-data with photo evidence & client IP)
+    deactivate UI
+    activate API
+    API -> Fabric: C3. queryPackage(packageId) [Confirm package exists on ledger]
+    activate Fabric
+    Fabric --> API: C4. Return: Package State Verified
+    deactivate Fabric
+    API -> Fabric: C5. verifyPackage(packageId, "CONSUMER") [Snapshot: passes "CONSUMER" as verifyingParty]
+    activate Fabric
+    Fabric --> API: C6. Return: Verification Snapshot JSON (provenanceStatus returned)
+    deactivate Fabric
+    API -> DB: C7. consumerReportRepository.save(ConsumerReport) [Initial status: SUBMITTED]
+    activate DB
+    DB --> API: C8. Return: ConsumerReport Persisted with generated ID & trackingId
+    deactivate DB
+    API --> UI: C9. 201 Created: ReportResponse {trackingId, packageId, status: SUBMITTED, createdAt}
+    deactivate API
+    activate UI
+    UI --> C: C10. Display Submission Confirmation & Case Tracking ID
+    deactivate UI
+    deactivate C
+end
+
+footer PharmaGuard Architecture Specification • Spring Boot 4.1.1 (Java 21) + Hyperledger Fabric 2.5 Java Chaincode • Role-Based Access Control
+@enduml
