@@ -4,6 +4,7 @@ import com.pharmaguard.backend.dto.LoginRequest;
 import com.pharmaguard.backend.dto.LoginResponse;
 import com.pharmaguard.backend.dto.Verify2faRequest;
 import com.pharmaguard.backend.exception.InvalidCredentialsException;
+import com.pharmaguard.backend.model.AccountType;
 import com.pharmaguard.backend.model.OtpPurpose;
 import com.pharmaguard.backend.model.User;
 import com.pharmaguard.backend.repository.UserRepository;
@@ -29,35 +30,45 @@ public class AuthService {
     }
 
     public void authenticateAndSendOtp(LoginRequest request) {
-        Optional<User> userOpt = userRepository.findByUsername(request.getUsername());
+        String username = request.getUsername() != null ? request.getUsername().trim() : "";
+        Optional<User> userOpt = userRepository.findByUsername(username);
 
         if (userOpt.isEmpty() || !userOpt.get().isEnabled()) {
             throw new InvalidCredentialsException("Invalid username or password");
         }
 
         User user = userOpt.get();
+        if (user.getAccountType() != AccountType.SUPPLY_CHAIN || user.getPassword() == null) {
+            throw new InvalidCredentialsException("Invalid username or password");
+        }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new InvalidCredentialsException("Invalid username or password");
         }
-        
+
         if (user.getEmail() == null || user.getEmail().isBlank()) {
             throw new InvalidCredentialsException("No email on file for this account");
         }
 
-        otpService.generateAndSendOtp(user.getEmail(), OtpPurpose.SUPPLY_CHAIN_2FA);
+        otpService.generateAndSendOtp(OtpService.normalizeEmail(user.getEmail()), OtpPurpose.SUPPLY_CHAIN_2FA);
     }
-    
+
     public LoginResponse completeLogin(Verify2faRequest request) {
-        Optional<User> userOpt = userRepository.findByUsername(request.getUsername());
+        String username = request.getUsername() != null ? request.getUsername().trim() : "";
+        Optional<User> userOpt = userRepository.findByUsername(username);
 
         if (userOpt.isEmpty() || !userOpt.get().isEnabled()) {
             throw new InvalidCredentialsException("Invalid username or password");
         }
-        
+
         User user = userOpt.get();
-        
-        otpService.verifyOtp(user.getEmail(), OtpPurpose.SUPPLY_CHAIN_2FA, request.getOtp());
+        if (user.getAccountType() != AccountType.SUPPLY_CHAIN
+                || user.getEmail() == null
+                || user.getEmail().isBlank()) {
+            throw new InvalidCredentialsException("Invalid username or password");
+        }
+
+        otpService.verifyOtp(OtpService.normalizeEmail(user.getEmail()), OtpPurpose.SUPPLY_CHAIN_2FA, request.getOtp());
 
         String token = jwtTokenProvider.generateToken(user.getUsername(), user.getRole());
 

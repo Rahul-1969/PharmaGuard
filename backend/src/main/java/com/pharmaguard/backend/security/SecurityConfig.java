@@ -37,7 +37,14 @@ public class SecurityConfig {
             // Disabling CSRF as we use stateless JWTs which aren't automatically sent by browsers like cookies,
             // mitigating standard CSRF attack vectors.
             .csrf(csrf -> csrf.disable())
-            .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
+            .exceptionHandling(exception -> exception
+                .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    response.setContentType("application/json");
+                    response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
+                    response.getWriter().write("{\"error\":\"Forbidden\",\"message\":\"Access denied\"}");
+                })
+            )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
                 // Public endpoints
@@ -45,7 +52,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/verify-2fa").permitAll()
                 .requestMatchers("/api/public/auth/consumer/**").permitAll()
                 // Health checks are public to allow load balancers to poll without credentials
-                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/api/health", "/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/error").permitAll()
                 // Public QR verification endpoint
                 .requestMatchers("/api/public/**").permitAll()
                 // Admin-only management endpoints (Consumer Reporting phase, spec section 14)

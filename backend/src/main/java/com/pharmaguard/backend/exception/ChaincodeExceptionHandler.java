@@ -8,8 +8,15 @@ import org.hyperledger.fabric.client.SubmitException;
 import org.hyperledger.fabric.protos.peer.TxValidationCode;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -116,6 +123,40 @@ public class ChaincodeExceptionHandler {
     @ExceptionHandler(PackageNotFoundException.class)
     public ResponseEntity<Map<String, String>> handlePackageNotFound(PackageNotFoundException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, "Package Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(OrganizationNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleOrganizationNotFound(OrganizationNotFoundException ex) {
+        return buildResponse(HttpStatus.NOT_FOUND, "Organization Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(err -> err.getField() + ": " + err.getDefaultMessage())
+                .findFirst()
+                .orElse("Request validation failed");
+        return buildResponse(HttpStatus.BAD_REQUEST, "Validation Failed", message);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Malformed Request", "Invalid or unreadable JSON request body");
+    }
+
+    @ExceptionHandler({
+        MissingServletRequestParameterException.class,
+        MissingServletRequestPartException.class,
+        MethodArgumentTypeMismatchException.class,
+        MaxUploadSizeExceededException.class
+    })
+    public ResponseEntity<Map<String, String>> handleBadRequestBindingExceptions(Exception ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Invalid Request", ex.getMessage());
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNoResourceFound(NoResourceFoundException ex) {
+        return buildResponse(HttpStatus.NOT_FOUND, "Not Found", "Requested resource does not exist");
     }
 
     @ExceptionHandler(ReportNotFoundException.class)
