@@ -2,12 +2,17 @@ package com.pharmaguard.backend;
 
 import com.pharmaguard.backend.controller.AuthorityController;
 import com.pharmaguard.backend.exception.ChaincodeExceptionHandler;
+import com.pharmaguard.backend.dto.ReportResponse;
+import com.pharmaguard.backend.model.ConsumerReport;
 import com.pharmaguard.backend.model.Organization;
 import com.pharmaguard.backend.model.OrganizationStatus;
 import com.pharmaguard.backend.model.OrganizationType;
+import com.pharmaguard.backend.model.ReportReason;
+import com.pharmaguard.backend.model.ReportStatus;
 import com.pharmaguard.backend.model.Role;
 import com.pharmaguard.backend.model.User;
 import com.pharmaguard.backend.repository.ConsumerReportRepository;
+import com.pharmaguard.backend.repository.ManufacturerPackageRepository;
 import com.pharmaguard.backend.repository.OrganizationRepository;
 import com.pharmaguard.backend.repository.UserRepository;
 import com.pharmaguard.backend.security.JwtAuthenticationEntryPoint;
@@ -47,6 +52,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -88,6 +94,9 @@ class AuthorityRecallWorkflowTest {
 
     @MockitoBean
     private PharmaGuardChaincodeService chaincodeService;
+
+    @MockitoBean
+    private ManufacturerPackageRepository manufacturerPackageRepository;
 
     private User authorityNoOrg;
     private User authorityApprovedOrg;
@@ -252,5 +261,49 @@ class AuthorityRecallWorkflowTest {
                 packageAuthorizationService.authorizeAuthorityComplianceUpdate("PKG-ANY", "EXPIRED"));
         assertThrows(AccessDeniedException.class, () ->
                 packageAuthorizationService.authorizeAuthorityComplianceUpdate("PKG-ANY", "DISPATCHED"));
+    }
+
+    @Test
+    void authorityReviewNotes_validatesInputEnabledUserAndPopulatesReviewedBy() throws Exception {
+        ConsumerReport escalated = new ConsumerReport();
+        escalated.setId(42L);
+        escalated.setPackageId("PKG-ESC-1");
+        escalated.setReason(ReportReason.SUSPECTED_COUNTERFEIT);
+        escalated.setStatus(ReportStatus.ESCALATED_TO_AUTHORITY);
+        escalated.setCreatedAt(java.time.LocalDateTime.now());
+        escalated.setUpdatedAt(java.time.LocalDateTime.now());
+
+        when(consumerReportRepository.findById(42L)).thenReturn(Optional.of(escalated));
+        when(consumerReportRepository.save(escalated)).thenReturn(escalated);
+
+        mockMvc.perform(patch("/api/authority/reports/42/notes")
+                        .with(user("test_authority").roles("AUTHORITY"))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"reviewNotes\":\"Verified batch recall required\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reviewedBy").value(10))
+                .andExpect(jsonPath("$.reviewNotes").value("Verified batch recall required"));
+
+        // Disabled authority blocked
+        mockMvc.perform(patch("/api/authority/reports/42/notes")
+                        .with(user("auth_disabled").roles("AUTHORITY"))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"reviewNotes\":\"Should fail\"}"))
+                .andExpect(status().isForbidden());
+
+        // Missing body / null reviewNotes rejected
+        mockMvc.perform(patch("/api/authority/reports/42/notes")
+                        .with(user("test_authority").roles("AUTHORITY"))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+
+        // Non-escalated report rejected
+        escalated.setStatus(ReportStatus.SUBMITTED);
+        mockMvc.perform(patch("/api/authority/reports/42/notes")
+                        .with(user("test_authority").roles("AUTHORITY"))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"reviewNotes\":\"Not escalated\"}"))
+                .andExpect(status().isForbidden());
     }
 }

@@ -218,5 +218,23 @@ class OrganizationRegistrationAndApprovalTest {
                         .content("{\"reviewNotes\":\"Audit review\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.approvalStatus").value("SUSPENDED"));
+
+        // Non-ADMIN role rejected
+        mockMvc.perform(post("/api/admin/organizations/55/approve")
+                        .with(user("test_mfg").roles("MANUFACTURER")))
+                .andExpect(status().isForbidden());
+
+        // Malformed body rejected with 400
+        mockMvc.perform(post("/api/admin/organizations/55/reject")
+                        .with(user("test_admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{bad json"))
+                .andExpect(status().isBadRequest());
+
+        // REJECTED -> APPROVED invalid transition blocked with 409
+        org.setApprovalStatus(OrganizationStatus.REJECTED);
+        mockMvc.perform(post("/api/admin/organizations/55/approve")
+                        .with(user("test_admin").roles("ADMIN")))
+                .andExpect(status().isConflict());
     }
 }

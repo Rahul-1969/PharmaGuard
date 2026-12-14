@@ -604,4 +604,22 @@ class PackageOwnershipAuthorizationTest {
                         .with(user("test_authority").roles("AUTHORITY")))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void verifyEndpoint_derivesSupplyChainOrganizationAndRejectsSpoofing() throws Exception {
+        when(chaincodeService.verifyPackage("PKG-VER-1", "Test Distributor Org"))
+                .thenReturn("{\"packageId\":\"PKG-VER-1\",\"provenanceStatus\":\"VERIFIED\"}");
+
+        // Spoofing another org in verifyingParty is rejected
+        mockMvc.perform(get("/api/chaincode/test-verify/PKG-VER-1")
+                        .param("verifyingParty", "Test Manufacturer Org")
+                        .with(user("test_distributor").roles("DISTRIBUTOR")))
+                .andExpect(status().isForbidden());
+
+        // Omitted verifyingParty derives caller's approved organization from DB
+        mockMvc.perform(get("/api/chaincode/test-verify/PKG-VER-1")
+                        .with(user("test_distributor").roles("DISTRIBUTOR")))
+                .andExpect(status().isOk());
+        verify(chaincodeService).verifyPackage("PKG-VER-1", "Test Distributor Org");
+    }
 }

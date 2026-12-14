@@ -31,9 +31,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import javax.crypto.KeyGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -87,7 +94,7 @@ class AuthServiceAndOtpTest {
     void supplyChainLogin_validCredentials_sendsSixDigitOtpWithoutIssuingJwt() {
         User user = makeSupplyChainUser("test_manufacturer", "mfg@example.com", Role.MANUFACTURER, true);
         when(userRepository.findByUsername("test_manufacturer")).thenReturn(Optional.of(user));
-        when(otpCodeRepository.countByEmailAndPurposeAndCreatedAtAfter(eq("mfg@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
+        when(otpCodeRepository.countByEmailIgnoreCaseAndPurposeAndCreatedAtAfter(eq("mfg@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
                 .thenReturn(0);
 
         LoginRequest req = new LoginRequest();
@@ -140,7 +147,7 @@ class AuthServiceAndOtpTest {
     void supplyChainVerify2fa_correctOtp_returnsJwtAndConsumesCode() {
         User user = makeSupplyChainUser("test_authority", "auth@example.com", Role.AUTHORITY, true);
         when(userRepository.findByUsername("test_authority")).thenReturn(Optional.of(user));
-        when(otpCodeRepository.countByEmailAndPurposeAndCreatedAtAfter(eq("auth@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
+        when(otpCodeRepository.countByEmailIgnoreCaseAndPurposeAndCreatedAtAfter(eq("auth@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
                 .thenReturn(0);
 
         AtomicReference<OtpCode> storedOtp = new AtomicReference<>();
@@ -158,7 +165,7 @@ class AuthServiceAndOtpTest {
         ArgumentCaptor<String> otpCaptor = ArgumentCaptor.forClass(String.class);
         verify(emailService).sendOtp(eq("auth@example.com"), otpCaptor.capture());
 
-        when(otpCodeRepository.findTopByEmailAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+        when(otpCodeRepository.findTopByEmailIgnoreCaseAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
                 eq("auth@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
                 .thenReturn(Optional.of(storedOtp.get()));
 
@@ -186,7 +193,7 @@ class AuthServiceAndOtpTest {
         code.setAttemptCount(0);
         code.setConsumed(false);
 
-        when(otpCodeRepository.findTopByEmailAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+        when(otpCodeRepository.findTopByEmailIgnoreCaseAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
                 eq("user@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
                 .thenReturn(Optional.of(code))
                 .thenReturn(Optional.empty());
@@ -203,7 +210,7 @@ class AuthServiceAndOtpTest {
 
     @Test
     void generateOtp_rateLimitReached_throwsRateLimitException() {
-        when(otpCodeRepository.countByEmailAndPurposeAndCreatedAtAfter(eq("spam@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
+        when(otpCodeRepository.countByEmailIgnoreCaseAndPurposeAndCreatedAtAfter(eq("spam@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
                 .thenReturn(3);
 
         assertThrows(OtpRateLimitExceededException.class,
@@ -212,8 +219,8 @@ class AuthServiceAndOtpTest {
 
     @Test
     void consumerLogin_newAndExistingAndSupplyChainRejection_behaveSafely() {
-        when(userRepository.findByEmail("newconsumer@example.com")).thenReturn(Optional.empty());
-        when(otpCodeRepository.countByEmailAndPurposeAndCreatedAtAfter(eq("newconsumer@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
+        when(userRepository.findByEmailIgnoreCase("newconsumer@example.com")).thenReturn(Optional.empty());
+        when(otpCodeRepository.countByEmailIgnoreCaseAndPurposeAndCreatedAtAfter(eq("newconsumer@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
                 .thenReturn(0);
         AtomicReference<OtpCode> storedOtp = new AtomicReference<>();
         when(otpCodeRepository.save(any(OtpCode.class))).thenAnswer(inv -> {
@@ -228,7 +235,7 @@ class AuthServiceAndOtpTest {
         ArgumentCaptor<String> otpCaptor = ArgumentCaptor.forClass(String.class);
         verify(emailService).sendOtp(eq("newconsumer@example.com"), otpCaptor.capture());
 
-        when(otpCodeRepository.findTopByEmailAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+        when(otpCodeRepository.findTopByEmailIgnoreCaseAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
                 eq("newconsumer@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
                 .thenReturn(Optional.of(storedOtp.get()));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -254,8 +261,8 @@ class AuthServiceAndOtpTest {
         existingCode.setOtpHash(passwordEncoder.encode("112233"));
         existingCode.setExpiresAt(LocalDateTime.now().plusMinutes(5));
 
-        when(userRepository.findByEmail("existing@example.com")).thenReturn(Optional.of(existingConsumer));
-        when(otpCodeRepository.findTopByEmailAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+        when(userRepository.findByEmailIgnoreCase("existing@example.com")).thenReturn(Optional.of(existingConsumer));
+        when(otpCodeRepository.findTopByEmailIgnoreCaseAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
                 eq("existing@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
                 .thenReturn(Optional.of(existingCode));
 
@@ -266,11 +273,166 @@ class AuthServiceAndOtpTest {
 
         // F1 check: supply-chain user cannot obtain consumer token even with valid OTP row
         User supplyChainUser = makeSupplyChainUser("test_manufacturer", "mfg@example.com", Role.MANUFACTURER, true);
-        when(userRepository.findByEmail("mfg@example.com")).thenReturn(Optional.of(supplyChainUser));
+        when(userRepository.findByEmailIgnoreCase("mfg@example.com")).thenReturn(Optional.of(supplyChainUser));
         ResponseEntity<Map<String, String>> enumRes = consumerAuthController.requestOtp(Map.of("email", "mfg@example.com"));
         assertEquals(200, enumRes.getStatusCode().value());
         verify(emailService, never()).sendOtp(eq("mfg@example.com"), any());
         assertThrows(InvalidOtpException.class, () ->
                 consumerAuthController.verifyOtp(Map.of("email", "mfg@example.com", "otp", "123456")));
+    }
+
+    @Test
+    void generateOtp_secondOtpInvalidatesEarlierOtpWithoutAffectingOtherUsersOrPurposes() {
+        List<OtpCode> mfg2faActive = new ArrayList<>();
+        List<OtpCode> consumerActive = new ArrayList<>();
+        List<OtpCode> otherUserActive = new ArrayList<>();
+
+        OtpCode otherConsumerOtp = new OtpCode();
+        otherConsumerOtp.setEmail("mfg@example.com");
+        otherConsumerOtp.setPurpose(OtpPurpose.CONSUMER_LOGIN);
+        otherConsumerOtp.setOtpHash(passwordEncoder.encode("777777"));
+        otherConsumerOtp.setExpiresAt(LocalDateTime.now().plusMinutes(9));
+        consumerActive.add(otherConsumerOtp);
+
+        OtpCode anotherUserOtp = new OtpCode();
+        anotherUserOtp.setEmail("other@example.com");
+        anotherUserOtp.setPurpose(OtpPurpose.SUPPLY_CHAIN_2FA);
+        anotherUserOtp.setOtpHash(passwordEncoder.encode("888888"));
+        anotherUserOtp.setExpiresAt(LocalDateTime.now().plusMinutes(9));
+        otherUserActive.add(anotherUserOtp);
+
+        when(otpCodeRepository.countByEmailIgnoreCaseAndPurposeAndCreatedAtAfter(eq("mfg@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
+                .thenAnswer(inv -> mfg2faActive.size());
+        when(otpCodeRepository.findByEmailIgnoreCaseAndPurposeAndConsumedFalse("mfg@example.com", OtpPurpose.SUPPLY_CHAIN_2FA))
+                .thenAnswer(inv -> mfg2faActive.stream().filter(c -> !c.isConsumed()).toList());
+        when(otpCodeRepository.save(any(OtpCode.class))).thenAnswer(inv -> {
+            OtpCode c = inv.getArgument(0);
+            if (!c.isConsumed() && "mfg@example.com".equals(c.getEmail()) && c.getPurpose() == OtpPurpose.SUPPLY_CHAIN_2FA && !mfg2faActive.contains(c)) {
+                mfg2faActive.add(c);
+            }
+            return c;
+        });
+
+        otpService.generateAndSendOtp("MFG@Example.com", OtpPurpose.SUPPLY_CHAIN_2FA);
+        assertEquals(1, mfg2faActive.size());
+        OtpCode firstOtp = mfg2faActive.get(0);
+        assertFalse(firstOtp.isConsumed());
+
+        otpService.generateAndSendOtp(" mfg@example.com ", OtpPurpose.SUPPLY_CHAIN_2FA);
+        assertEquals(2, mfg2faActive.size());
+        OtpCode secondOtp = mfg2faActive.get(1);
+
+        assertTrue(firstOtp.isConsumed());
+        assertFalse(secondOtp.isConsumed());
+        assertFalse(otherConsumerOtp.isConsumed());
+        assertFalse(anotherUserOtp.isConsumed());
+
+        // Attempting verification after OTP #1 was invalidated returns empty active query and rejects
+        when(otpCodeRepository.findTopByEmailIgnoreCaseAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+                eq("mfg@example.com"), eq(OtpPurpose.SUPPLY_CHAIN_2FA), any()))
+                .thenAnswer(inv -> mfg2faActive.stream()
+                        .filter(c -> !c.isConsumed() && c.getExpiresAt().isAfter(LocalDateTime.now()))
+                        .reduce((a, b) -> b));
+
+        ArgumentCaptor<String> sentOtps = ArgumentCaptor.forClass(String.class);
+        verify(emailService, times(2)).sendOtp(eq("mfg@example.com"), sentOtps.capture());
+        String otp1Code = sentOtps.getAllValues().get(0);
+        String otp2Code = sentOtps.getAllValues().get(1);
+
+        // First OTP cannot be reused; second OTP works once and cannot be reused afterward
+        assertThrows(InvalidOtpException.class, () ->
+                otpService.verifyOtp("mfg@example.com", OtpPurpose.SUPPLY_CHAIN_2FA, otp1Code));
+        otpService.verifyOtp("mfg@example.com", OtpPurpose.SUPPLY_CHAIN_2FA, otp2Code);
+        assertTrue(secondOtp.isConsumed());
+        assertThrows(InvalidOtpException.class, () ->
+                otpService.verifyOtp("mfg@example.com", OtpPurpose.SUPPLY_CHAIN_2FA, otp2Code));
+    }
+
+    @Test
+    void generateOtp_smtpFailure_marksNewOtpUnusableWithoutLeavingActiveCode() {
+        when(otpCodeRepository.countByEmailIgnoreCaseAndPurposeAndCreatedAtAfter(eq("smtpfail@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
+                .thenReturn(0);
+        when(otpCodeRepository.findByEmailIgnoreCaseAndPurposeAndConsumedFalse("smtpfail@example.com", OtpPurpose.CONSUMER_LOGIN))
+                .thenReturn(List.of());
+        AtomicReference<OtpCode> created = new AtomicReference<>();
+        when(otpCodeRepository.save(any(OtpCode.class))).thenAnswer(inv -> {
+            OtpCode c = inv.getArgument(0);
+            created.set(c);
+            return c;
+        });
+        doThrow(new RuntimeException("SMTP unavailable")).when(emailService).sendOtp(eq("smtpfail@example.com"), any());
+
+        assertThrows(RuntimeException.class, () ->
+                otpService.generateAndSendOtp("smtpfail@example.com", OtpPurpose.CONSUMER_LOGIN));
+        assertNotNull(created.get());
+        assertTrue(created.get().isConsumed());
+    }
+
+    @Test
+    void verifyOtp_concurrentAttemptsAndCaseNormalizationAndUsernameCollision_handledSafely() throws Exception {
+        OtpCode shared = new OtpCode();
+        shared.setEmail("race@example.com");
+        shared.setPurpose(OtpPurpose.CONSUMER_LOGIN);
+        shared.setOtpHash(passwordEncoder.encode("424242"));
+        shared.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+        shared.setConsumed(false);
+
+        final Object dbRowLock = new Object();
+        when(otpCodeRepository.findTopByEmailIgnoreCaseAndPurposeAndConsumedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+                eq("race@example.com"), eq(OtpPurpose.CONSUMER_LOGIN), any()))
+                .thenAnswer(inv -> {
+                    synchronized (dbRowLock) {
+                        return shared.isConsumed() ? Optional.empty() : Optional.of(shared);
+                    }
+                });
+        when(otpCodeRepository.save(any(OtpCode.class))).thenAnswer(inv -> {
+            synchronized (dbRowLock) {
+                return inv.getArgument(0);
+            }
+        });
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        AtomicInteger successes = new AtomicInteger();
+        AtomicInteger rejections = new AtomicInteger();
+
+        // Simulate serialized transactional row lock via synchronized service execution on shared state
+        List<Future<?>> futures = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            futures.add(pool.submit(() -> {
+                ready.countDown();
+                start.await();
+                synchronized (dbRowLock) {
+                    try {
+                        otpService.verifyOtp("RACE@Example.com ", OtpPurpose.CONSUMER_LOGIN, "424242");
+                        successes.incrementAndGet();
+                    } catch (InvalidOtpException ex) {
+                        rejections.incrementAndGet();
+                    }
+                }
+                return null;
+            }));
+        }
+        ready.await();
+        start.countDown();
+        for (Future<?> f : futures) {
+            f.get();
+        }
+        pool.shutdown();
+
+        assertEquals(1, successes.get());
+        assertEquals(1, rejections.get());
+        assertTrue(shared.isConsumed());
+
+        // Consumer username collision with existing supply-chain username is rejected cleanly
+        when(userRepository.findByEmailIgnoreCase("mfg_as_user@example.com")).thenReturn(Optional.empty());
+        when(userRepository.existsByUsernameIgnoreCase("mfg_as_user@example.com")).thenReturn(true);
+
+        ResponseEntity<Map<String, String>> req = consumerAuthController.requestOtp(Map.of("email", "MFG_AS_USER@Example.com"));
+        assertEquals(200, req.getStatusCode().value());
+        verify(emailService, never()).sendOtp(eq("mfg_as_user@example.com"), any());
+        assertThrows(InvalidOtpException.class, () ->
+                consumerAuthController.verifyOtp(Map.of("email", "mfg_as_user@example.com", "otp", "123456")));
     }
 }

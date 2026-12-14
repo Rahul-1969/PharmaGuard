@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import org.mockito.ArgumentMatchers;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -248,5 +249,23 @@ class ChaincodeControllerAndExceptionTest {
                 when(epfEx.getCode()).thenReturn(TxValidationCode.ENDORSEMENT_POLICY_FAILURE);
                 when(epfEx.getMessage()).thenReturn("Commit failed (ENDORSEMENT_POLICY_FAILURE)");
                 assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exceptionHandler.handleCommitException(epfEx).getStatusCode());
+
+                // Fabric commit succeeds but PostgreSQL index save fails -> explicit error citing txId
+                when(chaincodeService.createPackage(
+                                "PKG-DB-FAIL", "PROD-1", "BATCH-1", "Test Manufacturer Org", "2026-11-28", "2028-11-28"))
+                                .thenReturn("{\"commitStatus\":\"VALID\",\"transactionId\":\"tx-fabric-99\"}");
+                when(manufacturerPackageRepository.save(ArgumentMatchers.any()))
+                                .thenThrow(new org.springframework.dao.DataAccessResourceFailureException("DB down"));
+                CreatePackageRequest failSaveReq = new CreatePackageRequest();
+                failSaveReq.setPackageId("PKG-DB-FAIL");
+                failSaveReq.setProductId("PROD-1");
+                failSaveReq.setBatchId("BATCH-1");
+                failSaveReq.setManufacturer("Test Manufacturer Org");
+                failSaveReq.setManufacturingDate("2026-11-28");
+                failSaveReq.setExpiryDate("2028-11-28");
+
+                IllegalStateException syncEx = assertThrows(IllegalStateException.class,
+                                () -> controller.testCreatePackage(failSaveReq));
+                assertTrue(syncEx.getMessage().contains("tx-fabric-99"));
         }
 }

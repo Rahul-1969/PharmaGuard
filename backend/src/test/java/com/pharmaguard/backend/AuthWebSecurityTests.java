@@ -4,12 +4,15 @@ import com.pharmaguard.backend.controller.AdminController;
 import com.pharmaguard.backend.controller.AuthController;
 import com.pharmaguard.backend.controller.AuthorityController;
 import com.pharmaguard.backend.controller.ConsumerAuthController;
+import com.pharmaguard.backend.controller.HealthController;
 import com.pharmaguard.backend.controller.ManufacturerDashboardController;
+import com.pharmaguard.backend.controller.PublicController;
 import com.pharmaguard.backend.dto.LoginResponse;
 import com.pharmaguard.backend.exception.ChaincodeExceptionHandler;
 import com.pharmaguard.backend.exception.InvalidCredentialsException;
 import com.pharmaguard.backend.exception.InvalidOtpException;
 import com.pharmaguard.backend.model.Role;
+import com.pharmaguard.backend.model.User;
 import com.pharmaguard.backend.repository.ConsumerReportRepository;
 import com.pharmaguard.backend.repository.ConsumerScanHistoryRepository;
 import com.pharmaguard.backend.repository.ManufacturerPackageRepository;
@@ -39,14 +42,19 @@ import javax.crypto.KeyGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -55,7 +63,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         ConsumerAuthController.class,
         ManufacturerDashboardController.class,
         AuthorityController.class,
-        AdminController.class
+        AdminController.class,
+        HealthController.class,
+        PublicController.class
 })
 @Import({
         SecurityConfig.class,
@@ -77,6 +87,9 @@ class AuthWebSecurityTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
 
     @MockitoBean
     private AuthService authService;
@@ -196,6 +209,13 @@ class AuthWebSecurityTests {
         mockMvc.perform(get("/api/admin/users").with(user("auth").roles("AUTHORITY")))
                 .andExpect(status().isForbidden());
 
+        User authorityUser = new User();
+        authorityUser.setId(7L);
+        authorityUser.setUsername("auth");
+        authorityUser.setRole(Role.AUTHORITY);
+        authorityUser.setEnabled(true);
+        when(userRepository.findByUsername("auth")).thenReturn(Optional.of(authorityUser));
+
         when(consumerReportRepository.findByStatus(any())).thenReturn(Collections.emptyList());
         mockMvc.perform(get("/api/authority/reports").with(user("auth").roles("AUTHORITY")))
                 .andExpect(status().isOk());
@@ -203,5 +223,103 @@ class AuthWebSecurityTests {
         when(userAdminService.listUsers()).thenReturn(Collections.emptyList());
         mockMvc.perform(get("/api/admin/users").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void jwtFilter_rejectsDisabledAndDeletedAndRoleMismatchedUsersEvenWithValidJwt() throws Exception {
+        String adminJwt = jwtTokenProvider.generateToken("test_admin", Role.ADMIN);
+
+        User activeAdmin = new User();
+        activeAdmin.setId(1L);
+        activeAdmin.setUsername("test_admin");
+        activeAdmin.setRole(Role.ADMIN);
+        activeAdmin.setEnabled(true);
+
+        when(userRepository.findByUsername("test_admin")).thenReturn(Optional.of(activeAdmin));
+        when(userAdminService.listUsers()).thenReturn(Collections.emptyList());
+        mockMvc.perform(get("/api/admin/users")
+                        .header("Authorization", "Bearer " + adminJwt))
+                .andExpect(status().isOk());
+
+        // Account disabled after token issuance
+        activeAdmin.setEnabled(false);
+        mockMvc.perform(get("/api/admin/users")
+                        .header("Authorization", "Bearer " + adminJwt))
+                .andExpect(status().isUnauthorized());
+
+        // Account deleted / missing
+        when(userRepository.findByUsername("test_admin")).thenReturn(Optional.empty());
+        mockMvc.perform(get("/api/admin/users")
+                        .header("Authorization", "Bearer " + adminJwt))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void publicHealthAndVerifyEndpoints_accessibleWithoutAuthenticationAndWithoutDbLookup() throws Exception {
+        mockMvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        String userJwt = jwtTokenProvider.generateToken("test_admin", Role.ADMIN);
+        User activeAdmin = new User();
+        activeAdmin.setId(1L);
+        activeAdmin.setUsername("test_admin");
+        activeAdmin.setRole(Role.ADMIN);
+        activeAdmin.setEnabled(true);
+        when(userRepository.findByUsername("test_admin")).thenReturn(Optional.of(activeAdmin));
+
+        mockMvc.perform(get("/api/health").header("Authorization", "Bearer " + userJwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        org.mockito.Mockito.reset(userRepository);
+        when(chaincodeService.verifyPackage("PKG-PUB-1", ""))
+                .thenReturn("{\"packageId\":\"PKG-PUB-1\",\"provenanceStatus\":\"NOT_CHECKED\"}");
+        mockMvc.perform(get("/api/public/verify/PKG-PUB-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.packageId").value("PKG-PUB-1"));
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void adminAuthorityCreationAndSelfDisableGuards_enforced() throws Exception {
+        mockMvc.perform(post("/api/admin/authority")
+                        .with(user("test_admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"auth1\",\"password\":\"12\",\"email\":\"not-email\"}"))
+                .andExpect(status().isBadRequest());
+
+        when(userRepository.existsByUsernameIgnoreCase("new_authority")).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase("newauth@example.com")).thenReturn(false);
+        when(organizationRepository.existsByNormalizedOrgName("new_authority")).thenReturn(false);
+        when(passwordEncoder.encode("StrongPass123")).thenReturn("hashed");
+
+        mockMvc.perform(post("/api/admin/authority")
+                        .with(user("test_admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\" new_authority \",\"password\":\"StrongPass123\",\"email\":\"NewAuth@Example.COM\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("new_authority"))
+                .andExpect(jsonPath("$.role").value("AUTHORITY"))
+                .andExpect(jsonPath("$.enabled").value(true));
+        verify(userRepository).save(argThat(u ->
+                "new_authority".equals(u.getUsername())
+                        && "newauth@example.com".equals(u.getEmail())
+                        && Role.AUTHORITY == u.getRole()));
+
+        when(userRepository.existsByEmailIgnoreCase("newauth@example.com")).thenReturn(true);
+        mockMvc.perform(post("/api/admin/authority")
+                        .with(user("test_admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"other_authority\",\"password\":\"StrongPass123\",\"email\":\"newauth@example.com\"}"))
+                .andExpect(status().isConflict());
+
+        when(userAdminService.updateUserStatus(1L, false, "admin"))
+                .thenThrow(new IllegalArgumentException("Administrators cannot disable their own active account"));
+        mockMvc.perform(patch("/api/admin/users/1/status")
+                        .with(user("admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"enabled\":false}"))
+                .andExpect(status().isBadRequest());
     }
 }
