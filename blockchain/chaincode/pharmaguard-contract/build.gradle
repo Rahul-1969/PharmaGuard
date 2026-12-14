@@ -12,8 +12,8 @@ group 'com.pharmaguard'
 version '1.0-SNAPSHOT'
 
 dependencies {
-    implementation 'org.hyperledger.fabric-chaincode-java:fabric-chaincode-shim:2.5.+'
-    implementation 'org.json:json:+'
+    implementation 'org.hyperledger.fabric-chaincode-java:fabric-chaincode-shim:2.5.11'
+    implementation 'org.json:json:20260814'
     implementation 'com.owlike:genson:1.6'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'

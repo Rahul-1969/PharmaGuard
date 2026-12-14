@@ -24,7 +24,7 @@ app:
 fabric:
   network:
     peer:
-      tls-cert-path: ${FABRIC_PEER_TLS_CERT_PATH:d:/PharmaGuard/blockchain/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt}
+      tls-cert-path: ${FABRIC_PEER_TLS_CERT_PATH:../blockchain/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt}
       endpoint: ${FABRIC_PEER_ENDPOINT:localhost:7051}
       host-override: ${FABRIC_PEER_HOST_OVERRIDE:peer0.org1.example.com}
     channel:
@@ -32,6 +32,6 @@ fabric:
     chaincode:
       name: ${FABRIC_CHAINCODE_NAME:pharmaguard}
   identity:
-    cert-path: ${FABRIC_IDENTITY_CERT_PATH:d:/PharmaGuard/blockchain/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem}
-    key-path: ${FABRIC_IDENTITY_KEY_PATH:d:/PharmaGuard/blockchain/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/keystore}
+    cert-path: ${FABRIC_IDENTITY_CERT_PATH:../blockchain/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem}
+    key-path: ${FABRIC_IDENTITY_KEY_PATH:../blockchain/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/keystore}
     msp-id: ${FABRIC_MSP_ID:Org1MSP}

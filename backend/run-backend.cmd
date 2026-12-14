@@ -1,8 +1,12 @@
 @echo off
 setlocal
 
-REM Temporarily override JAVA_HOME for this script to force Java 21 per project requirements
-set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
+REM Use existing JAVA_HOME if set; fall back to a JDK 21 installation only if present
+if not defined JAVA_HOME (
+    if exist "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot\bin\java.exe" (
+        set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
+    )
+)
 
 REM Load environment variables from .env
 if exist "..\.env" (
