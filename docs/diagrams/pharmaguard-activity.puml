@@ -14,7 +14,7 @@ if (Operation Type?) then (Supply Chain)
             :Generate Package QR Code\n(Client QRCodeSVG • Serialized identity & link);
             stop
         else (Approved Custodian: Transfer / Update State)
-            :Physical Transit & Custody Handover\n(Off-chain logistics • Verify claimed owner);
+            :Physical Transit & Custody Handover\n(Client supplies claimed owner; backend validates caller org = ledger currentOwner);
             :Invoke transferPackage()\n(Validates expectedCurrentOwner • Mutates currentOwner on Fabric);
             :Invoke updatePackageState()\n(MANUFACTURED -> DISPATCHED -> RECEIVED -> AVAILABLE);
             stop

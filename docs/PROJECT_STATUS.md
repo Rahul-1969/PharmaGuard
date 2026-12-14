@@ -23,7 +23,7 @@ PharmaGuard has completed Phases 1-4 plus post-Phase-4 hardening (Fixes A/A3/B/B
 
 ## Known Limitations / Deferred Issues
 1. **Background Index Synchronization**: The `manufacturer_packages` table acts as a cache of the Fabric state. There is currently no event listener (e.g. Fabric block listener) automatically updating this index. It only updates when the backend explicitly writes to it during a transaction originating from the backend itself.
-2. **Spring Security 401/403 Dispatch**: Expected 403 Forbidden errors frequently return 401 Unauthorized due to `/error` forwarding losing the security context.
+2. **Spring Security `/error` & JSON `403` Handling**: `SecurityConfig` configures an explicit JSON `AccessDeniedHandler` (`403`) and permits `/error`, while custom endpoints outside `@ControllerAdvice` exception paths still rely on Spring Boot's error contract.
 3. **Legacy Fixture Packages & Single Gateway Identity**: Pre-1B packages with non-canonical owners cannot be modified by non-admin users, and Fabric still connects via a single `Org1MSP` admin identity while Spring Security enforces per-organization ownership.
 4. **Photo Storage**: Consumer report photos are currently stored on the local file system (`uploads/reports`). A production deployment would require an object store (e.g., AWS S3).
 5. **No Chemical Proof**: The system validates digital identity and tracks ledger provenance, but it cannot cryptographically guarantee the physical contents of a bottle match the digital token without tamper-evident IoT hardware, which is out of scope.

@@ -34,13 +34,13 @@ stateDiagram-v2
 
     state "TERMINAL STATES (No Outbound Transitions • ALLOWED_TRANSITIONS = Set.of())" as TerminalStates {
         state RECALLED {
-            description: [INTENDED] Manufacturer Batch Recall / Admin • [API] 5 supply-chain roles • [SM] Universal entry
+            description: [API] Owning Manufacturer / ADMIN / AUTHORITY • [SM] Universal entry
         }
         state "EXPIRED (Explicit On-Chain State)" as EXPIRED {
-            description: [INTENDED] Custodians / Admin • [API] 5 supply-chain roles • [SM] Universal entry
+            description: [API] Owning Manufacturer / ADMIN • [SM] Universal entry
         }
         state BLOCKED {
-            description: [INTENDED] Admin Quarantine • [API] 5 supply-chain roles • [SM] Universal entry
+            description: [API] ADMIN / AUTHORITY • [SM] Universal entry
         }
     }
 

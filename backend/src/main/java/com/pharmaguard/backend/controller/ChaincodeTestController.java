@@ -1,19 +1,19 @@
 package com.pharmaguard.backend.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pharmaguard.backend.service.PackageAuthorizationService;
 import com.pharmaguard.backend.service.PharmaGuardChaincodeService;
 import com.pharmaguard.backend.dto.CreatePackageRequest;
-import com.pharmaguard.backend.exception.OrganizationNotApprovedException;
 import com.pharmaguard.backend.model.ManufacturerPackage;
 import com.pharmaguard.backend.model.Organization;
-import com.pharmaguard.backend.model.OrganizationStatus;
-import com.pharmaguard.backend.model.Role;
-import com.pharmaguard.backend.model.User;
 import com.pharmaguard.backend.repository.ManufacturerPackageRepository;
 import com.pharmaguard.backend.repository.OrganizationRepository;
 import com.pharmaguard.backend.repository.UserRepository;
 import org.hyperledger.fabric.client.CommitException;
 import org.hyperledger.fabric.client.GatewayException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +37,9 @@ import java.util.Set;
  * Final, spec-accurate authorization rules will be implemented per-feature in Phase H.
  */
 public class ChaincodeTestController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ChaincodeTestController.class);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private static final Set<String> VALID_PACKAGE_STATES = Set.of(
         "REGISTERED",
@@ -70,27 +73,6 @@ public class ChaincodeTestController {
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.manufacturerPackageRepository = manufacturerPackageRepository;
-    }
-
-    private Organization getApprovedOrganization() {
-        String username = org.springframework.security.core.context.SecurityContextHolder
-            .getContext().getAuthentication().getName();
-        User currentUser = userRepository.findByUsername(username)
-            .orElseThrow(() -> new OrganizationNotApprovedException("User not found: " + username));
-        if (currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.AUTHORITY) {
-            Organization org = organizationRepository.findByOwningUser(currentUser)
-                .orElseThrow(() -> new OrganizationNotApprovedException("No organization registered for this user"));
-            if (org.getApprovalStatus() != OrganizationStatus.APPROVED) {
-                throw new OrganizationNotApprovedException(
-                    "Organization not approved (status: " + org.getApprovalStatus() + ")");
-            }
-            return org;
-        }
-        return null; // Admin
-    }
-
-    private void checkOrganizationApproval() {
-        getApprovedOrganization();
     }
 
     @PostMapping(value = "/test-create", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -129,7 +111,23 @@ public class ChaincodeTestController {
         mp.setBatchId(batchId);
         mp.setOrganization(org);
         mp.setLastKnownState("REGISTERED");
-        manufacturerPackageRepository.save(mp);
+        try {
+            manufacturerPackageRepository.save(mp);
+        } catch (RuntimeException dbEx) {
+            String txId = extractTransactionIdQuietly(result);
+            logger.error(
+                    "Fabric createPackage committed for packageId={} (txId={}), but off-chain manufacturer_packages index persistence failed for orgId={}",
+                    packageId,
+                    txId,
+                    org.getId(),
+                    dbEx
+            );
+            throw new IllegalStateException(
+                    "Package " + packageId + " was committed to the Fabric ledger (txId=" + txId
+                            + "), but saving the PostgreSQL dashboard index failed; manual reconciliation is required",
+                    dbEx
+            );
+        }
 
         return ResponseEntity.ok(result);
     }
@@ -180,13 +178,14 @@ public class ChaincodeTestController {
                 authorized.ledgerState(),
                 cleanNewState
         );
+        syncManufacturerPackageStateQuietly(cleanPackageId, cleanNewState);
         return ResponseEntity.ok(result);
     }
 
     @GetMapping("/test-query/{packageId}")
     @PreAuthorize("hasAnyRole('MANUFACTURER', 'DISTRIBUTOR', 'WHOLESALER', 'PHARMACY', 'AUTHORITY', 'ADMIN')")
     public ResponseEntity<String> testQueryPackage(@PathVariable String packageId) throws GatewayException {
-        checkOrganizationApproval();
+        packageAuthorizationService.authorizeQueryAccess();
         String cleanPackageId = requireNonBlank(packageId, "packageId");
         String result = chaincodeService.queryPackage(cleanPackageId);
         return ResponseEntity.ok(result);
@@ -194,12 +193,37 @@ public class ChaincodeTestController {
 
     @GetMapping("/test-verify/{packageId}")
     @PreAuthorize("hasAnyRole('MANUFACTURER', 'DISTRIBUTOR', 'WHOLESALER', 'PHARMACY', 'AUTHORITY', 'ADMIN')")
-    public ResponseEntity<String> testVerifyPackage(@PathVariable String packageId, @RequestParam String verifyingParty) throws GatewayException {
-        checkOrganizationApproval();
+    public ResponseEntity<String> testVerifyPackage(
+            @PathVariable String packageId,
+            @RequestParam(required = false, defaultValue = "") String verifyingParty) throws GatewayException {
         String cleanPackageId = requireNonBlank(packageId, "packageId");
-        String cleanVerifyingParty = verifyingParty == null ? "" : verifyingParty.trim();
-        String result = chaincodeService.verifyPackage(cleanPackageId, cleanVerifyingParty);
+        String trustedVerifyingParty = packageAuthorizationService.authorizeVerifyAccess(verifyingParty);
+        String result = chaincodeService.verifyPackage(cleanPackageId, trustedVerifyingParty);
         return ResponseEntity.ok(result);
+    }
+
+    private void syncManufacturerPackageStateQuietly(String packageId, String newState) {
+        try {
+            manufacturerPackageRepository.findByPackageId(packageId).ifPresent(mp -> {
+                mp.setLastKnownState(newState);
+                manufacturerPackageRepository.save(mp);
+            });
+        } catch (RuntimeException dbEx) {
+            logger.warn("Ledger update succeeded for packageId={}, but PostgreSQL lastKnownState cache sync failed", packageId, dbEx);
+        }
+    }
+
+    private static String extractTransactionIdQuietly(String chaincodeJson) {
+        if (chaincodeJson == null || chaincodeJson.isBlank()) {
+            return "unknown";
+        }
+        try {
+            JsonNode node = OBJECT_MAPPER.readTree(chaincodeJson);
+            String txId = node.path("transactionId").asText("");
+            return txId.isBlank() ? "unknown" : txId;
+        } catch (Exception ex) {
+            return "unknown";
+        }
     }
 
     private String requireNonBlank(String value, String fieldName) {

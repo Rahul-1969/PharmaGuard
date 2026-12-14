@@ -10,6 +10,8 @@ import com.pharmaguard.backend.model.ConsumerScanHistory;
 import com.pharmaguard.backend.model.ManufacturerPackage;
 import com.pharmaguard.backend.model.Organization;
 import com.pharmaguard.backend.model.OrganizationStatus;
+import com.pharmaguard.backend.model.OrganizationType;
+import com.pharmaguard.backend.model.Role;
 import com.pharmaguard.backend.model.User;
 import com.pharmaguard.backend.repository.ConsumerReportRepository;
 import com.pharmaguard.backend.repository.ConsumerScanHistoryRepository;
@@ -54,11 +56,16 @@ public class ManufacturerDashboardController {
 
     private Organization resolveApprovedManufacturerOrganization() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
-        Organization org = organizationRepository.findByOwningUser(user).orElseThrow(() -> new RuntimeException("Organization not found"));
-        if (org.getApprovalStatus() != OrganizationStatus.APPROVED) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new OrganizationNotApprovedException("Authenticated user not found"));
+        if (!user.isEnabled() || user.getRole() != Role.MANUFACTURER) {
+            throw new OrganizationNotApprovedException("Active MANUFACTURER account required");
+        }
+        Organization org = organizationRepository.findByOwningUser(user)
+                .orElseThrow(() -> new OrganizationNotApprovedException("No organization registered for this user"));
+        if (org.getApprovalStatus() != OrganizationStatus.APPROVED || org.getOrgType() != OrganizationType.MANUFACTURER) {
             throw new OrganizationNotApprovedException(
-                "Manufacturer dashboard requires an APPROVED organization (status: " + org.getApprovalStatus() + ")");
+                "Manufacturer dashboard requires an APPROVED MANUFACTURER organization (status: " + org.getApprovalStatus() + ")");
         }
         return org;
     }

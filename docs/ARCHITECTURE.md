@@ -14,7 +14,7 @@ The system is composed of four primary layers:
 ### Frontend (React/TypeScript)
 - Uses `React Router` for navigation and role-protected routes (`/manufacturer`, `/admin`, `/consumer`, `/authority`).
 - Communicates with the backend exclusively via REST JSON APIs (`axios` or `fetch` clients).
-- Maintains session identity via JWT stored in memory or localStorage.
+- Maintains session identity via JWT stored in browser `sessionStorage` (`authUser`), with pre-flight expiration checks and mid-session `401` session clearing.
 
 ### Backend (Spring Boot 4.1.1 + Java 21)
 - **Controllers**: Expose REST endpoints divided by domains (e.g., `ManufacturerDashboardController`, `ConsumerController`, `AdminController`).
@@ -59,7 +59,9 @@ The package physical lifecycle dictates its blockchain state:
 7. `RECALLED` / `EXPIRED` / `BLOCKED`: Terminal compliance states.
 
 ## Verification and Reporting Flow
-1. **Verification**: A consumer anonymously or authenticatedly scans a QR code (`GET /api/public/verify/{packageId}`). The backend checks Fabric for the package and executes the Anomaly Engine to flag discrepancies (e.g. `EXPIRED_BUT_SOLD`).
-2. **Reporting**: Consumers submit complaints (`POST /api/public/reports`), attaching photos. The backend saves this in PostgreSQL under `consumer_reports`, tagging the package's owning organization.
-3. **Escalation**: Admins review `SUBMITTED` reports. If credible, they escalate it to `ESCALATED_TO_AUTHORITY`.
-4. **Authority Review**: An `AUTHORITY` user views escalated reports and can append `reviewNotes`.
+1. **Public vs. Consumer Verification**:
+   - **Public Verification (`GET /api/public/verify/{packageId}`):** Executes read-only Fabric evaluation (`verifyPackage`) and returns provenance, deterministic ledger-timestamp expiry, and recall status directly from chaincode without running `ScanAnomalyService` or writing scan history.
+   - **Authenticated Consumer Verification (`GET /api/consumer/verify/{packageId}`):** Requires an enabled `CONSUMER` JWT; evaluates `verifyPackage` and `queryPackage` on Fabric, runs `ScanAnomalyService` (`RECALL_OR_EXPIRY`, `SOLD_RESCAN`, `REPEAT_SCAN`, and `PROVENANCE_CONFLICT` when applicable), and persists the event to PostgreSQL (`consumer_scan_history`).
+2. **Reporting**: Consumers submit complaints (`POST /api/public/reports`), attaching photos. The backend saves this in PostgreSQL under `consumer_reports`, identifying suspect packages without exposing reporter contact details to manufacturers.
+3. **Escalation**: Admins review `SUBMITTED` or `UNDER_REVIEW` reports and can escalate them to `ESCALATED_TO_AUTHORITY` (or resolve/reject them).
+4. **Authority Review & Compliance**: An enabled `AUTHORITY` user views `ESCALATED_TO_AUTHORITY` reports, appends `reviewNotes`, and can trigger regulatory `RECALLED` or `BLOCKED` transitions via `/api/authority/packages/{packageId}/recall` and `/block`.

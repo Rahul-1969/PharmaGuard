@@ -10,14 +10,14 @@ PharmaGuard eschews traditional session cookies in favor of stateless JSON Web T
 - Passwords are conventionally hashed using `BCryptPasswordEncoder` prior to database storage.
 
 ### 2FA & OTP Flows
-- **Supply Chain**: Users log in by submitting a username/password (`/api/auth/login`). If valid, the system generates an OTP, hashes it, stores it in `otp_codes` (with `purpose = SUPPLY_CHAIN_2FA`, rate-limited to 3 sends per 10 minutes), and sends it via SMTP (`EmailServiceImpl`). The user then submits the raw OTP to `/api/auth/verify-2fa` to receive their JWT.
-- **Consumers**: Consumers are passwordless. They submit their email to `/api/public/auth/consumer/request-otp`. The system creates an OTP (with `purpose = CONSUMER_LOGIN`) and emails it. The consumer exchanges the OTP at `/api/public/auth/consumer/verify-otp` for a consumer JWT. 
-- OTPs are protected against replay via a `consumed` boolean and against brute force via an `attempt_count` column.
+- **Supply Chain**: Users log in by submitting a username/password (`/api/auth/login`). If valid, the system invalidates any earlier unconsumed OTPs for that email/purpose, generates a new 6-digit OTP, hashes it, stores it in `otp_codes` (with `purpose = SUPPLY_CHAIN_2FA`, rate-limited to 3 sends per 10 minutes), commits the DB transaction before calling SMTP (`EmailServiceImpl`), and marks the newly created OTP unusable if SMTP fails. The user then submits the raw OTP to `/api/auth/verify-2fa` to receive their JWT.
+- **Consumers**: Consumers are passwordless. They submit their email to `/api/public/auth/consumer/request-otp`. The system creates an OTP (with `purpose = CONSUMER_LOGIN`) and emails it (normalizing email lowercase). The consumer exchanges the OTP at `/api/public/auth/consumer/verify-otp` for a consumer JWT. 
+- OTPs are protected against replay via single-use `consumed` invalidation (`LockModeType.PESSIMISTIC_WRITE` on verification) and against brute force via `attempt_count` (`>= 5` lockout, persisted across failed verification attempts).
 
 ### JWT Handling
-- Issued tokens are signed using a secret key (defined in `application.yml`).
+- Issued tokens are signed using a secret key (configured via `JWT_SECRET` in `.env` / `application.yml`).
 - Tokens encapsulate the user's `sub` (username/email) and `role` claims.
-- The `JwtAuthenticationFilter` intercepts requests, validates the signature/expiration, and constructs a `UsernamePasswordAuthenticationToken` for the Spring Security context.
+- `JwtAuthenticationFilter` validates the signature/expiration, loads the `User` record for valid Bearer tokens, rejects disabled/deleted or role-mismatched accounts, and constructs the `UsernamePasswordAuthenticationToken` for Spring Security.
 
 ## Authorization (RBAC and Data Isolation)
 
@@ -39,8 +39,8 @@ When a consumer scans a package (`GET /api/consumer/verify/{packageId}`), the sy
 
 ## Known Security and Process Findings
 
-1. **Spring Security Dispatch / 401 vs 403 Issue**: 
-   A known limitation in the Spring Security architecture causes role-mismatches to frequently manifest as `401 Unauthorized` instead of `403 Forbidden`. This occurs because exceptions triggered deep in controller logic or via specific authorization checks forward the request to the `/error` endpoint. The `JwtAuthenticationFilter` may not re-authenticate the `/error` dispatch properly, losing the security context and defaulting to a 401. This is a framework configuration quirk and not an authentication bypass.
+1. **Spring Security Error & Authorization Handling (`SecurityConfig` + `ChaincodeExceptionHandler`)**: 
+   `SecurityConfig` configures `jwtAuthenticationEntryPoint` (`401 Unauthorized` for missing/invalid/expired tokens), an explicit JSON `AccessDeniedHandler` (`403 Forbidden` for authenticated role mismatches), and permits `/error` dispatches so Spring Boot error forwarding does not obscure authorization failures behind a secondary `401`. Controller/service authorization exceptions (`AccessDeniedException`, `OrganizationNotApprovedException`) are likewise mapped by `ChaincodeExceptionHandler` to JSON `403 Forbidden` responses.
 
 2. **Tooling & Evidence Hygiene (OTP Logging)**:
    In past development sessions (Phases 1-3), automated testing agents repeatedly included raw user-supplied OTPs in their bash command logs and outputs. This represented an evidence-hygiene issue where ephemeral secrets were persisted in development logs. The system itself does not leak OTPs; they are securely hashed in the database.

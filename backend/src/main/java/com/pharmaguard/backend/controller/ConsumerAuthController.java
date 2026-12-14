@@ -41,10 +41,13 @@ public class ConsumerAuthController {
             return ResponseEntity.badRequest().body(res);
         }
 
-        String trimmedEmail = email.trim();
-        Optional<User> existingUser = userRepository.findByEmail(trimmedEmail);
-        if (existingUser.isEmpty() || isEligibleConsumer(existingUser.get())) {
-            otpService.generateAndSendOtp(trimmedEmail, OtpPurpose.CONSUMER_LOGIN);
+        String normalizedEmail = OtpService.normalizeEmail(email);
+        Optional<User> existingUser = userRepository.findByEmailIgnoreCase(normalizedEmail);
+        boolean collidesWithSupplyChainUsername = existingUser.isEmpty()
+                && userRepository.existsByUsernameIgnoreCase(normalizedEmail);
+        if (!collidesWithSupplyChainUsername
+                && (existingUser.isEmpty() || isEligibleConsumer(existingUser.get()))) {
+            otpService.generateAndSendOtp(normalizedEmail, OtpPurpose.CONSUMER_LOGIN);
         }
 
         Map<String, String> response = new HashMap<>();
@@ -63,13 +66,16 @@ public class ConsumerAuthController {
             return ResponseEntity.badRequest().body(res);
         }
 
-        email = email.trim();
-        Optional<User> existingUser = userRepository.findByEmail(email);
+        String normalizedEmail = OtpService.normalizeEmail(email);
+        Optional<User> existingUser = userRepository.findByEmailIgnoreCase(normalizedEmail);
         if (existingUser.isPresent() && !isEligibleConsumer(existingUser.get())) {
             throw new InvalidOtpException("Invalid or expired OTP");
         }
+        if (existingUser.isEmpty() && userRepository.existsByUsernameIgnoreCase(normalizedEmail)) {
+            throw new InvalidOtpException("Invalid or expired OTP");
+        }
 
-        otpService.verifyOtp(email, OtpPurpose.CONSUMER_LOGIN, otp.trim());
+        otpService.verifyOtp(normalizedEmail, OtpPurpose.CONSUMER_LOGIN, otp.trim());
 
         // OTP verified successfully. Find or create user.
         User user;
@@ -77,9 +83,9 @@ public class ConsumerAuthController {
             user = existingUser.get();
         } else {
             user = new User();
-            user.setEmail(email);
+            user.setEmail(normalizedEmail);
             // Consumers don't have usernames in the same way, but it's required by the schema.
-            user.setUsername(email); 
+            user.setUsername(normalizedEmail);
             user.setRole(Role.CONSUMER);
             user.setAccountType(AccountType.CONSUMER);
             user.setPassword(null);

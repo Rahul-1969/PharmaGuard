@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface ConsumerScanHistoryRepository extends JpaRepository<ConsumerScanHistory, Long> {
     List<ConsumerScanHistory> findByConsumerEmailOrderByScannedAtDesc(String consumerEmail);
+    List<ConsumerScanHistory> findByConsumerEmailIgnoreCaseOrderByScannedAtDesc(String consumerEmail);
     List<ConsumerScanHistory> findByPackageIdOrderByScannedAtDesc(String packageId);
 }

@@ -6,7 +6,8 @@ import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useAuth } from '../hooks/useAuth';
-import { consumerVerifyPackage } from '../api/client';
+import { consumerVerifyPackage, publicVerifyPackage } from '../api/client';
+import type { VerificationResult } from '../types/package';
 
 export const getProvenanceProps = (status: string) => {
     if (status === 'VERIFIED') return { type: 'success' as const, bg: 'var(--success-bg)', border: 'var(--success)' };
@@ -31,7 +32,7 @@ export const PackageVerify: React.FC = () => {
 
     const { user } = useAuth();
     const [packageId, setPackageId] = useState('');
-    const [result, setResult] = useState<any>(null);
+    const [result, setResult] = useState<VerificationResult | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
@@ -56,16 +57,8 @@ export const PackageVerify: React.FC = () => {
                 data = await consumerVerifyPackage(packageId);
             } else {
                 const queryParams = new URLSearchParams(location.search);
-                const party = queryParams.get('party');
-                const partyParam = party ? `?verifyingParty=${encodeURIComponent(party)}` : '';
-                const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
-                const res = await fetch(`${baseUrl}/api/public/verify/${encodeURIComponent(packageId)}${partyParam}`);
-
-                if (!res.ok) {
-                    const text = await res.text();
-                    throw new Error(text || 'Verification failed');
-                }
-                data = await res.json();
+                const party = queryParams.get('party') || undefined;
+                data = await publicVerifyPackage(packageId, party);
             }
             setResult(data);
         } catch (err: any) {

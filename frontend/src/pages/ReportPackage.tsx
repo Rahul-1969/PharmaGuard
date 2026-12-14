@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { submitReport } from '../api/client';
 import type { ReportReason, ReportResponse } from '../types/report';
 import { REPORT_REASON_LABELS } from '../types/report';
@@ -16,6 +16,7 @@ type SubmitState = 'idle' | 'submitting' | 'success' | 'rate-limited' | 'error';
 
 export const ReportPackage: React.FC = () => {
     const location = useLocation();
+    const navigate = useNavigate();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [packageId, setPackageId] = useState('');
@@ -124,7 +125,7 @@ export const ReportPackage: React.FC = () => {
                     </p>
 
                     <div style={{ marginTop: '2rem' }}>
-                        <Button onClick={() => window.location.href = '/'} style={{ width: 'auto' }}>
+                        <Button onClick={() => navigate('/')} style={{ width: 'auto' }}>
                             Return to Home
                         </Button>
                     </div>

@@ -42,8 +42,15 @@ export const AdminAudit: React.FC = () => {
                     type="text" 
                     value={packageId}
                     onChange={(e) => setPackageId(e.target.value)}
-                    placeholder="Enter Package ID (e.g. pkg_test_12348)"
-                    style={{ flex: 1, padding: '0.75rem', borderRadius: '4px', border: '1px solid var(--border-light)' }}
+                    placeholder="Enter Package ID (e.g. PKG-001)"
+                    style={{
+                        flex: 1,
+                        padding: '0.75rem',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border-light)',
+                        background: 'var(--glass-bg-inner)',
+                        color: 'var(--text-primary)'
+                    }}
                 />
                 <button 
                     type="submit"
@@ -54,20 +61,20 @@ export const AdminAudit: React.FC = () => {
                 </button>
             </form>
 
-            {error && <div style={{ color: 'red', marginBottom: '1rem' }}>{error}</div>}
+            {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{error}</div>}
 
             {auditData && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                     <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
                         <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Verification Result</h2>
-                        <pre style={{ background: '#f8fafc', padding: '1rem', borderRadius: '4px', overflowX: 'auto', fontSize: '0.875rem' }}>
+                        <pre style={{ background: 'var(--glass-bg-inner)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', padding: '1rem', borderRadius: '4px', overflowX: 'auto', fontSize: '0.875rem', margin: 0 }}>
                             {JSON.stringify(auditData.verify, null, 2)}
                         </pre>
                     </div>
 
                     <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
                         <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Full Package State</h2>
-                        <pre style={{ background: '#f8fafc', padding: '1rem', borderRadius: '4px', overflowX: 'auto', fontSize: '0.875rem' }}>
+                        <pre style={{ background: 'var(--glass-bg-inner)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', padding: '1rem', borderRadius: '4px', overflowX: 'auto', fontSize: '0.875rem', margin: 0 }}>
                             {JSON.stringify(auditData.query, null, 2)}
                         </pre>
                     </div>

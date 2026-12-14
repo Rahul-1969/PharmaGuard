@@ -45,8 +45,8 @@
       <text x="490" y="17" font-size="11.5" font-weight="800" fill="#0369A1" text-anchor="middle">CUSTODIAL OWNERSHIP TRANSFER — NON-STATE-MUTATING OPERATION</text>
       <text x="490" y="32" font-size="10.5" font-weight="700" fill="#0284C7" text-anchor="middle">transferPackage(packageId, expectedCurrentOwner, newOwner)</text>
       <text x="490" y="47" font-size="9.5" fill="#334155" text-anchor="middle">&bull; <tspan font-weight="700" fill="#0369A1">STATE-MACHINE RULE:</tspan> Validates supplied expectedCurrentOwner == ledger currentOwner; preserves currentState (contract does NOT check currentState)</text>
-      <text x="490" y="61" font-size="9.5" fill="#334155" text-anchor="middle">&bull; <tspan font-weight="700" fill="#B91C1C">OWNERSHIP BINDING:</tspan> Caller organization is NOT independently verified against the package's ledger currentOwner</text>
-      <text x="490" y="75" font-size="9.5" fill="#334155" text-anchor="middle">&bull; <tspan font-weight="700" fill="#0369A1">API &amp; SERVICE GATES:</tspan> @PreAuthorize hasAnyRole(5 supply-chain roles) &bull; Caller org must be approved in PostgreSQL</text>
+      <text x="490" y="61" font-size="9.5" fill="#334155" text-anchor="middle">&bull; <tspan font-weight="700" fill="#0369A1">OWNERSHIP BINDING:</tspan> PackageAuthorizationService verifies caller's APPROVED org matches ledger currentOwner (single Org1MSP gateway)</text>
+      <text x="490" y="75" font-size="9.5" fill="#334155" text-anchor="middle">&bull; <tspan font-weight="700" fill="#0369A1">API &amp; SERVICE GATES:</tspan> @PreAuthorize hasAnyRole(4 custodian roles) &bull; Role &amp; tier hop rules enforced in backend</text>
       <text x="490" y="89" font-size="9.5" fill="#334155" text-anchor="middle">&bull; <tspan font-weight="700" fill="#0369A1">INTENDED OPERATIONAL RESPONSIBILITY:</tspan> B2B custody handoffs across active states (MANUFACTURED, DISPATCHED, RECEIVED, AVAILABLE)</text>
     </g>
 
@@ -193,7 +193,7 @@
     <g transform="translate(500, 394)" filter="url(#shadow)">
       <rect width="720" height="40" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
       <text x="360" y="16" font-size="11.5" font-weight="800" fill="#991B1B" text-anchor="middle">updatePackageState("RECALLED" | "EXPIRED" | "BLOCKED")</text>
-      <text x="360" y="31" font-size="9.5" font-weight="700" fill="#7F1D1D" text-anchor="middle">[STATE-MACHINE RULE: Universal entry from ANY active state &bull; API AUTHORIZATION: hasAnyRole(5 supply-chain roles)]</text>
+      <text x="360" y="31" font-size="9.5" font-weight="700" fill="#7F1D1D" text-anchor="middle">[STATE-MACHINE RULE: Universal entry from ANY active state &bull; API: Role/owner gated (test-update &amp; authority endpoints)]</text>
     </g>
 
     <!-- Right segment of Common Bus Horizontal Line (x=1220 to 1567) -->
@@ -210,7 +210,7 @@
     <rect x="60" y="465" width="1600" height="235" rx="16" fill="#FEF2F2" stroke="#EF4444" stroke-width="2" stroke-dasharray="6 4"/>
     <text x="90" y="488" font-size="13" font-weight="800" fill="#B91C1C">PERMANENT TERMINAL ON-CHAIN STATES (ALLOWED_TRANSITIONS = Set.of() &bull; Zero Outbound Transitions Permitted)</text>
     <text x="90" y="505" font-size="10.5" fill="#7F1D1D">&bull; <tspan font-weight="700">STATE-MACHINE RULE:</tspan> Universal transition from any non-terminal state &bull; State immutable on-chain (L113-115) &bull; Zero contract role checks</text>
-    <text x="90" y="520" font-size="10.5" fill="#7F1D1D">&bull; <tspan font-weight="700">API AUTHORIZATION:</tspan> Uniform @PreAuthorize("hasAnyRole(5 supply-chain roles)") &bull; <tspan font-weight="700">SERVICE VALIDATION:</tspan> checkOrganizationApproval()</text>
+    <text x="90" y="520" font-size="10.5" fill="#7F1D1D">&bull; <tspan font-weight="700">API AUTHORIZATION:</tspan> Manufacturer (own pkg), ADMIN (terminal), AUTHORITY (RECALLED/BLOCKED) &bull; <tspan font-weight="700">CHAINCODE:</tspan> 4-arg preconditions</text>
 
     <!-- Terminal 1: RECALLED (Manufacturer Enacted) -->
     <g transform="translate(100, 535)" filter="url(#shadow)">
@@ -222,8 +222,8 @@
       <rect x="25" y="30" width="430" height="20" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
       <text x="240" y="44" font-size="9" font-weight="800" fill="#B91C1C" text-anchor="middle">INTENDED OPERATIONAL RESPONSIBILITY: Manufacturer Batch Recall / Emergency Admin</text>
       <text x="240" y="68" font-size="10" font-weight="700" fill="#1E293B" text-anchor="middle">Supply-chain batch defect or critical safety hazard recall &bull; Retail dispensing blocked</text>
-      <text x="240" y="86" font-size="9.5" fill="#92400E" text-anchor="middle">*Regulatory Authority reviews complaints off-chain; has NO ledger mutation endpoint</text>
-      <text x="240" y="104" font-size="9.5" fill="#64748B" text-anchor="middle">API: Uniform hasAnyRole(5 supply-chain roles) &bull; STATE-MACHINE: Universal transition</text>
+      <text x="240" y="86" font-size="9.5" fill="#92400E" text-anchor="middle">*Regulatory Authority triggers compliance recalls via /api/authority/packages/{packageId}/recall</text>
+      <text x="240" y="104" font-size="9.5" fill="#64748B" text-anchor="middle">API: Owning Manufacturer / ADMIN / AUTHORITY &bull; STATE-MACHINE: Universal transition</text>
       <text x="240" y="124" font-size="9.5" fill="#991B1B" font-weight="700" text-anchor="middle">On-chain state locked permanently (ALLOWED_TRANSITIONS = Set.of())</text>
     </g>
 
@@ -238,7 +238,7 @@
       <text x="240" y="44" font-size="9" font-weight="800" fill="#B91C1C" text-anchor="middle">INTENDED OPERATIONAL RESPONSIBILITY: Inventory Custodians (Pharmacy / Distributor) &amp; Admin</text>
       <text x="240" y="68" font-size="10" font-weight="700" fill="#1E293B" text-anchor="middle">Explicit on-chain lifecycle mutation past manufacturer expiry date</text>
       <text x="240" y="86" font-size="9.5" fill="#4338CA" text-anchor="middle">*Distinction: Dynamic check in verifyPackage() detects expiry without mutating ledger</text>
-      <text x="240" y="104" font-size="9.5" fill="#64748B" text-anchor="middle">API: Uniform hasAnyRole(5 supply-chain roles) &bull; STATE-MACHINE: Universal transition</text>
+      <text x="240" y="104" font-size="9.5" fill="#64748B" text-anchor="middle">API: Owning Manufacturer / ADMIN &bull; STATE-MACHINE: Universal transition</text>
       <text x="240" y="124" font-size="9.5" fill="#991B1B" font-weight="700" text-anchor="middle">Package permanently decommissioned on ledger (No outbound transitions)</text>
     </g>
 
@@ -253,7 +253,7 @@
       <text x="240" y="44" font-size="9" font-weight="800" fill="#B91C1C" text-anchor="middle">INTENDED OPERATIONAL RESPONSIBILITY: System Administrator (Governance Quarantine)</text>
       <text x="240" y="68" font-size="10" font-weight="700" fill="#1E293B" text-anchor="middle">Administrative quarantine following formal investigation &bull; Package frozen on ledger</text>
       <text x="240" y="86" font-size="9.5" fill="#92400E" text-anchor="middle">*Consumer complaints (SUBMITTED) &amp; scan anomalies do NOT automatically block on-chain</text>
-      <text x="240" y="104" font-size="9.5" fill="#64748B" text-anchor="middle">API: Uniform hasAnyRole(5 supply-chain roles) &bull; STATE-MACHINE: Universal transition</text>
+      <text x="240" y="104" font-size="9.5" fill="#64748B" text-anchor="middle">API: ADMIN (/test-update) or AUTHORITY (/authority/.../block) &bull; STATE-MACHINE: Universal transition</text>
       <text x="240" y="124" font-size="9.5" fill="#991B1B" font-weight="700" text-anchor="middle">Permanent terminal quarantine state (ALLOWED_TRANSITIONS = Set.of())</text>
     </g>
 

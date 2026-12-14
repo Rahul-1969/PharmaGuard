@@ -264,6 +264,69 @@ public class PackageAuthorizationService {
         return new AuthorizedStateUpdate(ledgerOwner, ledgerState);
     }
 
+    /**
+     * Authorizes read-only ledger queries for enabled ADMIN, AUTHORITY (with optional APPROVED org),
+     * or supply-chain users whose organization is APPROVED and matches their role.
+     */
+    public void authorizeQueryAccess() {
+        User currentUser = requireAuthenticatedUser();
+        Role role = currentUser.getRole();
+        if (role == Role.ADMIN) {
+            return;
+        }
+        if (role == Role.AUTHORITY) {
+            organizationRepository.findByOwningUser(currentUser).ifPresent(org -> {
+                if (org.getApprovalStatus() != OrganizationStatus.APPROVED) {
+                    throw new OrganizationNotApprovedException(
+                            "Authority organization not approved (status: " + org.getApprovalStatus() + ")"
+                    );
+                }
+            });
+            return;
+        }
+        if (CUSTODIAN_ROLES.contains(role)) {
+            requireApprovedCallerOrganization(currentUser);
+            return;
+        }
+        throw new AccessDeniedException("Role " + role + " is not permitted to query supply-chain packages");
+    }
+
+    /**
+     * Derives the trusted verifyingParty for authenticated verify calls instead of trusting
+     * arbitrary client-supplied organization names.
+     */
+    public String authorizeVerifyAccess(String requestedVerifyingParty) {
+        User currentUser = requireAuthenticatedUser();
+        Role role = currentUser.getRole();
+        if (CUSTODIAN_ROLES.contains(role)) {
+            Organization callerOrg = requireApprovedCallerOrganization(currentUser);
+            String trimmedRequested = requestedVerifyingParty == null ? "" : requestedVerifyingParty.trim();
+            if (!trimmedRequested.isEmpty() && !trimmedRequested.equals(callerOrg.getOrgName())) {
+                throw new AccessDeniedException(
+                        "Authenticated organization '" + callerOrg.getOrgName()
+                                + "' cannot claim verifyingParty '" + trimmedRequested + "'"
+                );
+            }
+            return callerOrg.getOrgName();
+        }
+        if (role == Role.AUTHORITY) {
+            organizationRepository.findByOwningUser(currentUser).ifPresent(org -> {
+                if (org.getApprovalStatus() != OrganizationStatus.APPROVED) {
+                    throw new OrganizationNotApprovedException(
+                            "Authority organization not approved (status: " + org.getApprovalStatus() + ")"
+                    );
+                }
+            });
+            String trimmedRequested = requestedVerifyingParty == null ? "" : requestedVerifyingParty.trim();
+            return trimmedRequested.isEmpty() ? role.name() : trimmedRequested;
+        }
+        if (role == Role.ADMIN) {
+            String trimmedRequested = requestedVerifyingParty == null ? "" : requestedVerifyingParty.trim();
+            return trimmedRequested.isEmpty() ? role.name() : trimmedRequested;
+        }
+        throw new AccessDeniedException("Role " + role + " is not permitted to run supply-chain verification");
+    }
+
     private void validateOperationalRoleForTransition(Role role, String currentState, String newState) {
         switch (newState) {
             case "MANUFACTURED":
@@ -395,14 +458,15 @@ public class PackageAuthorizationService {
 
     private boolean isDateExpired(String expiryDateStr) {
         if (expiryDateStr == null || expiryDateStr.trim().isEmpty()) {
-            return false;
+            return true;
         }
         try {
             LocalDate expiryDate = LocalDate.parse(expiryDateStr.trim());
             LocalDate utcToday = LocalDate.now(ZoneOffset.UTC);
             return expiryDate.isBefore(utcToday);
         } catch (DateTimeParseException ex) {
-            return false;
+            // Fail closed when a ledger record has a malformed expiryDate rather than treating it as valid.
+            return true;
         }
     }
 

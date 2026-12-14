@@ -2,20 +2,22 @@ package com.pharmaguard.backend.controller;
 
 import com.pharmaguard.backend.dto.ReportResponse;
 import com.pharmaguard.backend.dto.UpdateReportStatusRequest;
-import com.pharmaguard.backend.exception.ReportNotFoundException;
 import com.pharmaguard.backend.model.ReportStatus;
+import com.pharmaguard.backend.model.User;
+import com.pharmaguard.backend.repository.UserRepository;
 import com.pharmaguard.backend.service.ConsumerReportService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.PathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,19 +28,41 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 import org.hyperledger.fabric.client.GatewayException;
 
 @RestController
 public class ReportController {
 
+    private static final Pattern IPV4_LITERAL = Pattern.compile(
+            "^(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}$");
+    private static final Pattern IPV6_CANDIDATE = Pattern.compile("^[0-9a-fA-F:]+$");
+
     private final ConsumerReportService reportService;
+    private final UserRepository userRepository;
+    private Set<String> trustedProxies = Set.of();
+
+    public ReportController(ConsumerReportService reportService) {
+        this(reportService, null, "");
+    }
 
     @Autowired
-    public ReportController(ConsumerReportService reportService) {
+    public ReportController(
+            ConsumerReportService reportService,
+            UserRepository userRepository,
+            @Value("${app.rate-limit.trusted-proxies:}") String trustedProxiesRaw
+    ) {
         this.reportService = reportService;
+        this.userRepository = userRepository;
+        this.trustedProxies = parseTrustedProxies(trustedProxiesRaw);
     }
 
     // ── Public endpoint ───────────────────────────────────────────────────────
@@ -77,6 +101,7 @@ public class ReportController {
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "packageId", required = false) String packageId) {
 
+        requireEnabledAdminUser();
         List<ReportResponse> reports = reportService.listReports(status, packageId);
         return ResponseEntity.ok(reports);
     }
@@ -88,6 +113,7 @@ public class ReportController {
     @GetMapping("/api/admin/reports/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ReportResponse> getReport(@PathVariable Long id) {
+        requireEnabledAdminUser();
         ReportResponse report = reportService.getReportById(id);
         return ResponseEntity.ok(report);
     }
@@ -100,6 +126,7 @@ public class ReportController {
     @GetMapping("/api/admin/reports/{id}/photo")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Resource> getReportPhoto(@PathVariable Long id) throws IOException {
+        requireEnabledAdminUser();
         Path photoPath;
         try {
             photoPath = reportService.getReportPhotoPath(id);
@@ -133,13 +160,13 @@ public class ReportController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ReportResponse> updateReportStatus(
             @PathVariable Long id,
-            @RequestBody UpdateReportStatusRequest body) {
+            @RequestBody(required = false) UpdateReportStatusRequest body) {
 
         Long adminUserId = resolveCurrentUserId();
-        ReportStatus newStatus = body.getStatus();
-        if (newStatus == null) {
+        if (body == null || body.getStatus() == null) {
             throw new IllegalArgumentException("status field is required in the request body.");
         }
+        ReportStatus newStatus = body.getStatus();
 
         ReportResponse updated = reportService.updateReportStatus(
                 id, newStatus, body.getReviewNotes(), adminUserId);
@@ -149,34 +176,89 @@ public class ReportController {
     // ── Private helpers ───────────────────────────────────────────────────────
 
     /**
-     * Extracts the real client IP, honoring X-Forwarded-For if present
-     * (for reverse-proxy deployments). Falls back to getRemoteAddr().
+     * Resolves client IP using remoteAddr by default. Honors X-Forwarded-For right-to-left
+     * only when the direct connection originates from an explicitly configured trusted proxy
+     * and only for syntactically valid IP literals.
      */
-    private static String extractClientIp(HttpServletRequest request) {
-        String xff = request.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isBlank()) {
-            // X-Forwarded-For may contain a comma-separated list; take the first (original client).
-            return xff.split(",")[0].trim();
+    String extractClientIp(HttpServletRequest request) {
+        String rawRemote = request.getRemoteAddr();
+        String normalizedRemote = normalizeIpLiteral(rawRemote);
+        String fallbackIp = normalizedRemote != null ? normalizedRemote : (rawRemote != null ? rawRemote : "unknown");
+
+        if (normalizedRemote == null || !trustedProxies.contains(normalizedRemote)) {
+            return fallbackIp;
         }
-        return request.getRemoteAddr();
+
+        String xff = request.getHeader("X-Forwarded-For");
+        if (xff == null || xff.isBlank()) {
+            return fallbackIp;
+        }
+
+        String[] hops = xff.split(",");
+        for (int i = hops.length - 1; i >= 0; i--) {
+            String hop = normalizeIpLiteral(hops[i]);
+            if (hop == null) {
+                return fallbackIp;
+            }
+            if (!trustedProxies.contains(hop)) {
+                return hop;
+            }
+        }
+        return fallbackIp;
     }
 
-    /**
-     * Resolves the numeric user ID of the currently authenticated principal.
-     * The principal name is the username; we parse it as Long if the UserDetails
-     * implementation stores the ID as the username, otherwise return null so that
-     * reviewedBy stays null (non-critical — the admin's username is in the JWT anyway).
-     *
-     * In this project, the username (String) is stored in the JWT, not the numeric ID.
-     * We store null here since we do not have a UserRepository injection in the controller.
-     * The admin identity is still auditable via the JWT/username in the security context.
-     */
-    private static Long resolveCurrentUserId() {
+    private static Set<String> parseTrustedProxies(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Set.of();
+        }
+        Set<String> parsed = new LinkedHashSet<>();
+        Arrays.stream(raw.split(","))
+                .map(ReportController::normalizeIpLiteral)
+                .filter(ip -> ip != null && !ip.isEmpty())
+                .forEach(parsed::add);
+        return Set.copyOf(parsed);
+    }
+
+    private static String normalizeIpLiteral(String candidate) {
+        if (candidate == null) {
+            return null;
+        }
+        String trimmed = candidate.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.startsWith("[") && trimmed.endsWith("]") && trimmed.length() > 2) {
+            trimmed = trimmed.substring(1, trimmed.length() - 1);
+        }
+        if (!IPV4_LITERAL.matcher(trimmed).matches()
+                && !(trimmed.contains(":") && IPV6_CANDIDATE.matcher(trimmed).matches())) {
+            return null;
+        }
+        try {
+            return InetAddress.getByName(trimmed).getHostAddress();
+        } catch (UnknownHostException ex) {
+            return null;
+        }
+    }
+
+    private User requireEnabledAdminUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return null;
-        // Return null — the admin username is in the authentication principal;
-        // wiring UserRepository here just to resolve the Long ID would be over-engineering
-        // for this phase where reviewedBy is an advisory field.
-        return null;
+        if (auth == null || auth.getName() == null || auth.getName().isBlank()) {
+            throw new AccessDeniedException("Authentication required");
+        }
+        if (userRepository == null) {
+            return null;
+        }
+        User user = userRepository.findByUsername(auth.getName())
+                .orElseThrow(() -> new AccessDeniedException("Authenticated user not found"));
+        if (!user.isEnabled()) {
+            throw new AccessDeniedException("User account is disabled");
+        }
+        return user;
+    }
+
+    private Long resolveCurrentUserId() {
+        User user = requireEnabledAdminUser();
+        return user != null ? user.getId() : null;
     }
 }

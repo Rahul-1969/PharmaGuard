@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 @Service
@@ -46,9 +47,13 @@ public class ScanAnomalyService {
                 .toList();
 
         Set<String> distinctEmails = new HashSet<>();
-        distinctEmails.add(consumerEmail); // Include the current scan about to be recorded
+        if (consumerEmail != null && !consumerEmail.isBlank()) {
+            distinctEmails.add(consumerEmail.trim().toLowerCase(Locale.ROOT)); // Include the current scan about to be recorded
+        }
         for (ConsumerScanHistory scan : recentScans) {
-            distinctEmails.add(scan.getConsumerEmail());
+            if (scan.getConsumerEmail() != null && !scan.getConsumerEmail().isBlank()) {
+                distinctEmails.add(scan.getConsumerEmail().trim().toLowerCase(Locale.ROOT));
+            }
         }
 
         if (distinctEmails.size() >= 2) {

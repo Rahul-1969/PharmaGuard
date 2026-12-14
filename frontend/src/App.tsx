@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { AuthProvider } from './context/AuthContext';
@@ -120,6 +120,16 @@ function App() {
               <ProtectedRoute allowedRoles={['AUTHORITY']}>
                 <AuthorityReports />
               </ProtectedRoute>
+            } />
+
+            <Route path="*" element={
+              <div style={{ maxWidth: '520px', margin: '3rem auto', textAlign: 'center' }}>
+                <h1 style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>404: Page Not Found</h1>
+                <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+                  The requested page does not exist or has been moved.
+                </p>
+                <Link to="/">Return to Home</Link>
+              </div>
             } />
           </Routes>
         </PageLayout>

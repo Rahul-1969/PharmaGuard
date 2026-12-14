@@ -12,6 +12,7 @@ import com.pharmaguard.backend.model.Role;
 import com.pharmaguard.backend.model.User;
 import com.pharmaguard.backend.repository.OrganizationRepository;
 import com.pharmaguard.backend.repository.UserRepository;
+import com.pharmaguard.backend.service.OtpService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +31,7 @@ public class OrganizationRegistrationController {
 
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[A-Za-z0-9._-]{3,50}$");
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-    private static final Pattern CONTROL_OR_NON_SPACE_WHITESPACE = Pattern.compile("[\\u0000-\\u001F\\u007F]");
+    private static final Pattern CONTROL_OR_NON_SPACE_WHITESPACE = Pattern.compile("[\\u0000-\\u001F\\u007F]|(?:\\p{Z}(?<! ))");
 
     private final UserRepository userRepository;
     private final OrganizationRepository organizationRepository;
@@ -47,10 +48,10 @@ public class OrganizationRegistrationController {
     public ResponseEntity<RegisterOrganizationResponse> registerOrganization(@Valid @RequestBody RegisterOrganizationRequest request) {
         String rawOrgName = request.getOrgName();
         if (CONTROL_OR_NON_SPACE_WHITESPACE.matcher(rawOrgName).find()) {
-            throw new IllegalArgumentException("Organization name must not contain control characters, tabs, or line breaks");
+            throw new IllegalArgumentException("Organization name must not contain control characters, tabs, non-ASCII spaces, or line breaks");
         }
         String cleanUsername = request.getUsername().trim();
-        String cleanEmail = request.getEmail().trim();
+        String cleanEmail = OtpService.normalizeEmail(request.getEmail());
         String cleanOrgName = trimAsciiSpaces(rawOrgName);
 
         if (cleanUsername.isEmpty() || cleanEmail.isEmpty() || cleanOrgName.isEmpty()) {
@@ -67,7 +68,8 @@ public class OrganizationRegistrationController {
                 || userRepository.existsByUsernameIgnoreCase(cleanUsername)) {
             throw new InvalidCredentialsException("Username is already in use");
         }
-        if (userRepository.findByEmail(cleanEmail).isPresent()) {
+        if (userRepository.findByEmailIgnoreCase(cleanEmail).isPresent()
+                || userRepository.existsByEmailIgnoreCase(cleanEmail)) {
             throw new InvalidCredentialsException("Email is already in use");
         }
         if (organizationRepository.existsByNormalizedOrgName(cleanOrgName)) {

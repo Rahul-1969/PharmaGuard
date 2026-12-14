@@ -7,10 +7,6 @@ export const AdminUsers: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
-
     const fetchUsers = async () => {
         try {
             setLoading(true);
@@ -24,12 +20,37 @@ export const AdminUsers: React.FC = () => {
         }
     };
 
+    useEffect(() => {
+        let active = true;
+        getUsers()
+            .then((data) => {
+                if (active) {
+                    setUsers(data);
+                    setError(null);
+                }
+            })
+            .catch((err: any) => {
+                if (active) {
+                    setError(err.message);
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setLoading(false);
+                }
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
+
     const handleToggleStatus = async (id: number, currentStatus: boolean) => {
         try {
+            setError(null);
             await updateUserStatus(id, !currentStatus);
             fetchUsers();
         } catch (err: any) {
-            alert('Failed to update user status: ' + err.message);
+            setError('Failed to update user status: ' + (err?.message || 'Unknown error'));
         }
     };
 

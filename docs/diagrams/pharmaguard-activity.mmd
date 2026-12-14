@@ -11,7 +11,7 @@ flowchart TD
     RegPkg --> FabricCreate[Invoke Fabric createPackage<br/>State = REGISTERED on ledger<br/>Metadata mirrored in PostgreSQL]
     FabricCreate --> GenQR[Generate Package QR Code<br/>Client QRCodeSVG • Serialized identity & link] --> EndReg([End])
 
-    ActionType -->|Approved Custodian: Transfer / Update State| TransPkg[Physical Transit & Custody Handover<br/>Off-chain logistics • Verify claimed owner]
+    ActionType -->|Approved Custodian: Transfer / Update State| TransPkg[Physical Transit & Custody Handover<br/>Client supplies claimed owner; backend validates caller org = ledger currentOwner]
     TransPkg --> FabricTrans[Invoke Fabric transferPackage<br/>Validates expectedCurrentOwner<br/>Mutates currentOwner on Fabric]
     FabricTrans --> StateUpdate[Invoke Fabric updatePackageState<br/>MANUFACTURED -> DISPATCHED -> RECEIVED -> AVAILABLE]
     StateUpdate --> EndTrans([End])

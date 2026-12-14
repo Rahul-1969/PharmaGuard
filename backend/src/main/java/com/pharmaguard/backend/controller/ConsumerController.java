@@ -11,6 +11,7 @@ import com.pharmaguard.backend.service.ScanAnomalyService;
 import com.pharmaguard.backend.service.AnomalyResult;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,9 +50,13 @@ public class ConsumerController {
 
         // Record scan history
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByUsername(username).orElse(null);
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new AccessDeniedException("Authenticated consumer account not found"));
+        if (!user.isEnabled()) {
+            throw new AccessDeniedException("Consumer account is disabled");
+        }
 
-        if (user != null && user.getEmail() != null) {
+        if (user.getEmail() != null) {
             JsonNode rootNode = objectMapper.readTree(result);
             
             String packageData = chaincodeService.queryPackage(packageId);
@@ -89,13 +94,17 @@ public class ConsumerController {
     @PreAuthorize("hasRole('CONSUMER')")
     public ResponseEntity<List<ConsumerScanHistory>> getScanHistory() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByUsername(username).orElse(null);
-        
-        if (user == null || user.getEmail() == null) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new AccessDeniedException("Authenticated consumer account not found"));
+        if (!user.isEnabled()) {
+            throw new AccessDeniedException("Consumer account is disabled");
+        }
+
+        if (user.getEmail() == null) {
             return ResponseEntity.badRequest().build();
         }
 
-        List<ConsumerScanHistory> history = scanHistoryRepository.findByConsumerEmailOrderByScannedAtDesc(user.getEmail());
+        List<ConsumerScanHistory> history = scanHistoryRepository.findByConsumerEmailIgnoreCaseOrderByScannedAtDesc(user.getEmail());
         return ResponseEntity.ok(history);
     }
 }

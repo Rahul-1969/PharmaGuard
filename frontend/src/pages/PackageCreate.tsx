@@ -101,7 +101,7 @@ export const PackageCreate: React.FC = () => {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                             <div>
                                 <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--success)' }}>Successfully Created</h3>
-                                <pre style={{ margin: 0, fontSize: '0.85rem', background: 'rgba(255,255,255,0.5)', padding: '1rem', borderRadius: '8px', overflowX: 'auto' }}>
+                                <pre style={{ margin: 0, fontSize: '0.85rem', background: 'var(--glass-bg-inner)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', padding: '1rem', borderRadius: '8px', overflowX: 'auto' }}>
                                     {JSON.stringify(result, null, 2)}
                                 </pre>
                             </div>

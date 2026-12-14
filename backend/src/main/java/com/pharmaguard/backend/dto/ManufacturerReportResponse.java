@@ -27,7 +27,8 @@ public class ManufacturerReportResponse {
         r.packageId = report.getPackageId();
         r.reason = report.getReason();
         r.description = report.getDescription();
-        r.reporterContact = report.getReporterContact();
+        // Do not expose consumer contact PII to manufacturers.
+        r.reporterContact = null;
         r.status = report.getStatus();
         r.createdAt = report.getCreatedAt();
         r.updatedAt = report.getUpdatedAt();

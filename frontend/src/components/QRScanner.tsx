@@ -37,7 +37,7 @@ const QRScanner: React.FC<QRScannerProps> = ({ onScanSuccess, onScanFailure }) =
               } else {
                 if (onScanFailure) onScanFailure("No packageId found in the scanned QR code.");
               }
-            } catch (e) {
+            } catch {
               if (onScanFailure) onScanFailure("Invalid QR code format.");
             }
           },
@@ -46,7 +46,7 @@ const QRScanner: React.FC<QRScannerProps> = ({ onScanSuccess, onScanFailure }) =
           }
         );
         if (isComponentMounted) setIsScanning(true);
-      } catch (err) {
+      } catch {
         if (isComponentMounted) {
           if (onScanFailure) onScanFailure("Camera access failed or not supported.");
           setIsScanning(false);

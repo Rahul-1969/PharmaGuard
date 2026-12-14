@@ -1,10 +1,11 @@
 -- PharmaGuard Migration 001: Database-level normalized uniqueness on public.organization(org_name)
 --
 -- Migration mechanism note:
---   This repository does not currently use Flyway or Liquibase; application.yml configures
---   spring.jpa.hibernate.ddl-auto: update, which cannot generate PostgreSQL functional/expression
---   unique indexes. Apply this script explicitly with psql (ON_ERROR_STOP=1) after reviewing the
---   pre-migration duplicate check below.
+--   This repository does not currently use Flyway or Liquibase; base application.yml and
+--   application-prod.yml default spring.jpa.hibernate.ddl-auto to validate (while
+--   application-local.yml defaults to update), and Hibernate cannot generate PostgreSQL
+--   functional/expression unique indexes. Apply this script explicitly with psql
+--   (ON_ERROR_STOP=1) after reviewing the pre-migration duplicate check below.
 --
 -- Pre-migration read-only duplicate check (run before applying):
 --   SELECT LOWER(BTRIM(org_name)) AS normalized_org_name, COUNT(*) AS row_count,

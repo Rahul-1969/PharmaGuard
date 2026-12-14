@@ -21,8 +21,8 @@ PharmaGuard is a blockchain-based pharmaceutical verification and provenance man
 - **MANUFACTURER**: Creates packages, marks `MANUFACTURED`/`DISPATCHED`, transfers custody, views owned packages/reports via dashboard, and recalls owned stock prior to downstream dispatch.
 - **DISTRIBUTOR / WHOLESALER / PHARMACY**: Supply chain entities that mark `RECEIVED`/`DISPATCHED` (or `AVAILABLE`/`SOLD`/`RETURNED` at Pharmacy) and transfer packages within `PackageAuthorizationService` rules.
 - **CONSUMER**: Authenticates via OTP, scans/verifies packages, submits anomaly reports, views personal scan history.
-- **AUTHORITY**: Escalate-only role that reviews critical anomaly reports and provides review notes.
-- **ADMIN**: Manages user accounts, organization approvals, and initial oversight.
+- **AUTHORITY**: Regulatory oversight role that reviews escalated anomaly reports, records review notes, and issues downstream `RECALLED` or `BLOCKED` compliance actions.
+- **ADMIN**: Manages user accounts, organization approvals, initial oversight, and compliance terminal actions (`RECALLED`, `EXPIRED`, `BLOCKED`).
 
 ## High-Level Architecture
 The system consists of three main tiers:
@@ -43,5 +43,5 @@ End-to-end supply chain ownership authorization and lifecycle transitions are en
 
 ## Known Limitations
 - The system currently enforces a "No background sync" architecture. The index (`lastKnownState`) in PostgreSQL remains stale until queried actively or synced through specific actions.
-- Role-mismatch requests (403 Forbidden) frequently return 401 Unauthorized due to a known Spring Security `/error` dispatch pipeline issue where the security context is lost before hitting the controller.
+- Role-mismatch requests are handled explicitly with HTTP `403 Forbidden` JSON responses via `SecurityConfig` (`AccessDeniedHandler`, with `/error` permitted) and `ChaincodeExceptionHandler` (`AccessDeniedException`, `OrganizationNotApprovedException`), while unauthenticated or invalid/expired JWT requests return HTTP `401 Unauthorized` via `JwtAuthenticationEntryPoint`.
 - The system does not prove chemical authenticity, only digital identity and provenance verification.

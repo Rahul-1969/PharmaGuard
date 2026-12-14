@@ -1,5 +1,6 @@
-import { createContext, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { isTokenExpired } from '../api/client';
 import type { AuthUser } from '../types/auth';
 
 interface AuthContextType {
@@ -22,22 +23,6 @@ const VALID_ROLES = new Set([
 
 const isJwtLike = (value: string): boolean => {
     return /^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/.test(value);
-};
-
-const isTokenExpired = (token: string): boolean => {
-    try {
-        const parts = token.split('.');
-        if (parts.length !== 3) return true;
-        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-        const payload = JSON.parse(atob(padded));
-        if (!payload || typeof payload !== 'object' || typeof payload.exp !== 'number') {
-            return true;
-        }
-        return payload.exp * 1000 <= Date.now();
-    } catch {
-        return true;
-    }
 };
 
 const parseValidAuthUser = (candidate: unknown): AuthUser | null => {
@@ -88,6 +73,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUserState(valid);
         sessionStorage.setItem('authUser', JSON.stringify(valid));
     };
+
+    useEffect(() => {
+        const handleUnauthorized = () => {
+            setUserState(null);
+            sessionStorage.removeItem('authUser');
+        };
+        window.addEventListener('pharmaguard:unauthorized', handleUnauthorized);
+        return () => window.removeEventListener('pharmaguard:unauthorized', handleUnauthorized);
+    }, []);
 
     const logout = () => {
         setUser(null);

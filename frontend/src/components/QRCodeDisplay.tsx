@@ -10,10 +10,10 @@ const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({ packageId }) => {
   const deepLink = `${baseUrl}/packages/verify?packageId=${encodeURIComponent(packageId)}`;
 
   return (
-    <div className="flex flex-col items-center justify-center p-4 border rounded shadow-sm bg-white" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1rem', border: '1px solid #ccc', borderRadius: '8px', backgroundColor: '#fff' }}>
-      <h3 style={{ marginBottom: '1rem' }}>Package QR Code</h3>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1rem', border: '1px solid var(--border-light)', borderRadius: '8px', backgroundColor: '#ffffff', color: '#0f172a' }}>
+      <h3 style={{ marginBottom: '1rem', color: '#0f172a' }}>Package QR Code</h3>
       <QRCodeSVG value={deepLink} size={200} />
-      <p style={{ marginTop: '1rem', wordBreak: 'break-all', fontSize: '0.875rem', color: '#666' }}>{deepLink}</p>
+      <p style={{ marginTop: '1rem', marginBottom: 0, wordBreak: 'break-all', fontSize: '0.875rem', color: '#475569' }}>{deepLink}</p>
     </div>
   );
 };

@@ -194,7 +194,7 @@
     <text x="411" y="605" class="comp-title">Package Lifecycle Service</text>
     <text x="260" y="626" class="comp-text">&bull; Package Registration (createPackage on ledger)</text>
     <text x="260" y="644" class="comp-text">&bull; QR Code Generation &amp; Cryptographic Identity</text>
-    <text x="260" y="662" class="comp-text">&bull; Ownership Transfer (transferPackage with claimed owner)</text>
+    <text x="260" y="662" class="comp-text">&bull; Transfer: client claims owner; backend checks ledger</text>
     <text x="260" y="680" class="comp-text">&bull; Package Lifecycle Progression (updatePackageState)</text>
     <text x="260" y="696" class="comp-note">PharmaGuardChaincodeService mediating Fabric transactions</text>
 

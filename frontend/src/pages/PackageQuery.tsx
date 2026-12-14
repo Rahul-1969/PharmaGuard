@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { queryPackage } from '../api/client';
+import type { PackageData } from '../types/package';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
@@ -8,7 +9,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 
 export const PackageQuery: React.FC = () => {
     const [packageId, setPackageId] = useState('');
-    const [result, setResult] = useState<any>(null);
+    const [result, setResult] = useState<PackageData | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
@@ -95,7 +96,7 @@ export const PackageQuery: React.FC = () => {
 
                     <div>
                         <span style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-tertiary)', marginBottom: '0.5rem' }}>Raw Record</span>
-                        <pre style={{ margin: 0, fontSize: '0.85rem', background: 'var(--bg-tertiary)', padding: '1rem', borderRadius: '8px', overflowX: 'auto', border: '1px solid var(--border-light)' }}>
+                        <pre style={{ margin: 0, fontSize: '0.85rem', background: 'var(--glass-bg-inner)', color: 'var(--text-primary)', padding: '1rem', borderRadius: '8px', overflowX: 'auto', border: '1px solid var(--border-light)' }}>
                             {JSON.stringify(result, null, 2)}
                         </pre>
                     </div>

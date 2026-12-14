@@ -25,6 +25,8 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -36,6 +38,29 @@ public class ConsumerReportService {
 
     /** Rate-limit window: 10 minutes */
     private static final int RATE_LIMIT_MINUTES = 10;
+
+    private static final int MAX_TEXT_LENGTH = 2000;
+    private static final int MAX_CONTACT_LENGTH = 255;
+
+    private static final Map<ReportStatus, Set<ReportStatus>> ALLOWED_STATUS_TRANSITIONS = Map.of(
+            ReportStatus.SUBMITTED, Set.of(
+                    ReportStatus.UNDER_REVIEW,
+                    ReportStatus.ESCALATED_TO_AUTHORITY,
+                    ReportStatus.RESOLVED,
+                    ReportStatus.REJECTED
+            ),
+            ReportStatus.UNDER_REVIEW, Set.of(
+                    ReportStatus.ESCALATED_TO_AUTHORITY,
+                    ReportStatus.RESOLVED,
+                    ReportStatus.REJECTED
+            ),
+            ReportStatus.ESCALATED_TO_AUTHORITY, Set.of(
+                    ReportStatus.RESOLVED,
+                    ReportStatus.REJECTED
+            ),
+            ReportStatus.RESOLVED, Set.of(),
+            ReportStatus.REJECTED, Set.of()
+    );
 
     /** JPEG magic bytes: FF D8 FF */
     private static final byte[] JPEG_MAGIC = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
@@ -80,27 +105,37 @@ public class ConsumerReportService {
             MultipartFile photoFile,
             String requesterIp) throws IOException, GatewayException {
 
+        if (packageId == null || packageId.trim().isEmpty()) {
+            throw new IllegalArgumentException("packageId must not be blank");
+        }
+        String cleanPackageId = packageId.trim();
+        String cleanDescription = trimAndValidateMaxLength(description, "description", MAX_TEXT_LENGTH);
+        String cleanReporterContact = trimAndValidateMaxLength(reporterContact, "reporterContact", MAX_CONTACT_LENGTH);
+
         // 1. Verify the package exists on-chain — reuse existing chaincode service, no duplication.
         try {
-            String queryResult = chaincodeService.queryPackage(packageId);
+            String queryResult = chaincodeService.queryPackage(cleanPackageId);
             // The chaincode returns an empty body or throws GatewayException if not found.
             // Guard against an explicitly empty response as well.
             if (queryResult == null || queryResult.isBlank()) {
-                throw new PackageNotFoundException(packageId);
+                throw new PackageNotFoundException(cleanPackageId);
             }
         } catch (GatewayException ex) {
             String msg = ex.getMessage() != null ? ex.getMessage() : "";
             if (msg.contains("does not exist") || msg.contains("not found")) {
-                throw new PackageNotFoundException(packageId);
+                throw new PackageNotFoundException(cleanPackageId);
             }
             // For any other gateway error (e.g. network issue) re-throw so the global handler maps it.
             throw ex;
         }
 
         // 2. Parse and validate the reason enum.
+        if (reasonStr == null || reasonStr.trim().isEmpty()) {
+            throw new IllegalArgumentException("reason must not be blank");
+        }
         ReportReason reason;
         try {
-            reason = ReportReason.valueOf(reasonStr.toUpperCase());
+            reason = ReportReason.valueOf(reasonStr.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid report reason: '" + reasonStr +
                     "'. Valid values: SUSPECTED_COUNTERFEIT, PACKAGING_TAMPERED, " +
@@ -110,9 +145,9 @@ public class ConsumerReportService {
         // 3. Rate-limit check using hashed IP.
         String ipHash = hashIp(requesterIp);
         LocalDateTime since = LocalDateTime.now().minusMinutes(RATE_LIMIT_MINUTES);
-        List<ConsumerReport> recent = reportRepository.findRecentByPackageAndIp(packageId, ipHash, since);
+        List<ConsumerReport> recent = reportRepository.findRecentByPackageAndIp(cleanPackageId, ipHash, since);
         if (!recent.isEmpty()) {
-            throw new RateLimitExceededException(packageId);
+            throw new RateLimitExceededException(cleanPackageId);
         }
 
         // 4. Photo validation and storage (if provided).
@@ -121,29 +156,34 @@ public class ConsumerReportService {
             photoPath = validateAndStorePhoto(photoFile);
         }
 
-        // 5. Capture verification snapshot — reuse existing chaincode service.
-        String verificationSnapshot = null;
         try {
-            verificationSnapshot = chaincodeService.verifyPackage(packageId, "CONSUMER");
-        } catch (GatewayException ex) {
-            // Snapshot is best-effort; do not fail the report submission if this call fails.
-            verificationSnapshot = "{\"error\":\"snapshot unavailable\",\"reason\":\"" +
-                    sanitizeForJson(ex.getMessage()) + "\"}";
+            // 5. Capture verification snapshot — reuse existing chaincode service.
+            String verificationSnapshot;
+            try {
+                verificationSnapshot = chaincodeService.verifyPackage(cleanPackageId, "CONSUMER");
+            } catch (GatewayException ex) {
+                // Snapshot is best-effort; do not fail the report submission if this call fails.
+                verificationSnapshot = "{\"error\":\"snapshot unavailable\",\"reason\":\"" +
+                        sanitizeForJson(ex.getMessage()) + "\"}";
+            }
+
+            // 6. Build and persist the report.
+            ConsumerReport report = new ConsumerReport();
+            report.setPackageId(cleanPackageId);
+            report.setReason(reason);
+            report.setDescription(cleanDescription);
+            report.setReporterContact(cleanReporterContact);
+            report.setPhotoPath(photoPath);
+            report.setVerificationSnapshot(verificationSnapshot);
+            report.setStatus(ReportStatus.SUBMITTED);
+            report.setReporterIpHash(ipHash);
+
+            ConsumerReport saved = reportRepository.save(report);
+            return ReportResponse.from(saved);
+        } catch (RuntimeException | Error ex) {
+            cleanupStoredPhotoQuietly(photoPath);
+            throw ex;
         }
-
-        // 6. Build and persist the report.
-        ConsumerReport report = new ConsumerReport();
-        report.setPackageId(packageId);
-        report.setReason(reason);
-        report.setDescription(description);
-        report.setReporterContact(reporterContact);
-        report.setPhotoPath(photoPath);
-        report.setVerificationSnapshot(verificationSnapshot);
-        report.setStatus(ReportStatus.SUBMITTED);
-        report.setReporterIpHash(ipHash);
-
-        ConsumerReport saved = reportRepository.save(report);
-        return ReportResponse.from(saved);
     }
 
     // ── Admin operations ──────────────────────────────────────────────────────
@@ -153,15 +193,16 @@ public class ConsumerReportService {
 
         boolean hasStatus = statusFilter != null && !statusFilter.isBlank();
         boolean hasPkg    = packageIdFilter != null && !packageIdFilter.isBlank();
+        String cleanPkg = hasPkg ? packageIdFilter.trim() : null;
 
         if (hasStatus && hasPkg) {
-            ReportStatus status = ReportStatus.valueOf(statusFilter.toUpperCase());
-            reports = reportRepository.findByStatusAndPackageId(status, packageIdFilter);
+            ReportStatus status = parseStatusFilter(statusFilter);
+            reports = reportRepository.findByStatusAndPackageId(status, cleanPkg);
         } else if (hasStatus) {
-            ReportStatus status = ReportStatus.valueOf(statusFilter.toUpperCase());
+            ReportStatus status = parseStatusFilter(statusFilter);
             reports = reportRepository.findByStatus(status);
         } else if (hasPkg) {
-            reports = reportRepository.findByPackageId(packageIdFilter);
+            reports = reportRepository.findByPackageId(cleanPkg);
         } else {
             reports = reportRepository.findAll();
         }
@@ -176,10 +217,22 @@ public class ConsumerReportService {
     }
 
     public ReportResponse updateReportStatus(Long id, ReportStatus newStatus, String reviewNotes, Long adminUserId) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("status field is required.");
+        }
+        String cleanReviewNotes = trimAndValidateMaxLength(reviewNotes, "reviewNotes", MAX_TEXT_LENGTH);
+
         ConsumerReport report = reportRepository.findById(id)
                 .orElseThrow(() -> new ReportNotFoundException(id));
+        ReportStatus currentStatus = report.getStatus();
+        Set<ReportStatus> allowedTargets = ALLOWED_STATUS_TRANSITIONS.getOrDefault(currentStatus, Set.of());
+        if (!allowedTargets.contains(newStatus)) {
+            throw new IllegalArgumentException(
+                    "Invalid report status transition from " + currentStatus + " to " + newStatus);
+        }
+
         report.setStatus(newStatus);
-        report.setReviewNotes(reviewNotes);
+        report.setReviewNotes(cleanReviewNotes);
         report.setReviewedBy(adminUserId);
         // updatedAt is managed by @PreUpdate
         ConsumerReport saved = reportRepository.save(report);
@@ -273,5 +326,35 @@ public class ConsumerReportService {
     private static String sanitizeForJson(String s) {
         if (s == null) return "";
         return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
+    }
+
+    private static ReportStatus parseStatusFilter(String raw) {
+        try {
+            return ReportStatus.valueOf(raw.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Invalid report status filter: " + raw);
+        }
+    }
+
+    private static String trimAndValidateMaxLength(String value, String fieldName, int maxLength) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw new IllegalArgumentException(fieldName + " must not exceed " + maxLength + " characters");
+        }
+        return trimmed;
+    }
+
+    private static void cleanupStoredPhotoQuietly(String photoPath) {
+        if (photoPath == null || photoPath.isBlank()) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(Path.of(photoPath));
+        } catch (IOException ignored) {
+            // Preserve the primary failure rather than masking it with cleanup IO issues.
+        }
     }
 }
